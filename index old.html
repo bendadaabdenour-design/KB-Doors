@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KBDOOR Doors | Fabricant de Portes WPC en Algérie</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./catalogue.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .logo-spin {
+      animation: logoSpin 6s linear infinite;
+      transform-origin: center;
+      transform-style: preserve-3d;
+    }
+    .logo-spin:hover { animation-play-state: paused; }
+    @keyframes logoSpin {
+      from { transform: perspective(600px) rotateY(0deg); }
+      to { transform: perspective(600px) rotateY(360deg); }
+    }
+    .featured-banner-wrap { overflow: hidden; width: 100%; }
+    .featured-banner-track {
+      display: flex;
+      gap: 2rem;
+      width: max-content;
+      animation: featuredBannerScroll 24s linear infinite;
+    }
+    .featured-banner-track:hover { animation-play-state: paused; }
+    .featured-banner-item { width: 22rem; flex: 0 0 auto; }
+    @keyframes featuredBannerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .finishes-scroll-track {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .finishes-scroll-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Barre des contacts flottante inspirée de la capture */
+    .kbdoor-floating-dock {
+      position: fixed;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .kbdoor-dock-toggle {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      background-color: rgba(28, 25, 23, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .kbdoor-dock-toggle:hover {
+      background-color: rgba(28, 25, 23, 0.72);
+      transform: scale(1.06);
+    }
+    .kbdoor-dock-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.45rem;
+      border-radius: 9999px;
+      background-color: rgba(120, 113, 108, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.22s ease, transform 0.22s ease, max-width 0.25s ease;
+    }
+    .kbdoor-floating-dock.is-collapsed .kbdoor-dock-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(12px) scale(0.95);
+      max-width: 0;
+      padding: 0;
+      overflow: hidden;
+      border-width: 0;
+    }
+    .kbdoor-dock-btn {
+      position: relative;
+      width: 3.15rem;
+      height: 3.15rem;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #1c1917;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kbdoor-dock-btn:hover {
+      background-color: #d97706;
+      color: #ffffff;
+      transform: translateX(-2px) scale(1.06);
+      box-shadow: 0 8px 18px rgba(217, 119, 6, 0.35);
+    }
+    .kbdoor-dock-tooltip {
+      position: absolute;
+      right: calc(100% + 0.65rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(4px);
+      background-color: #1c1917;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .kbdoor-dock-btn:hover .kbdoor-dock-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased">
+
+  <!-- NAVIGATION -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+        <img
+          src="./logo.jpg"
+          alt="Logo KBDOOR Doors Algérie"
+          onerror="this.style.display='none'; document.getElementById('kbdoor-logo-fallback').classList.remove('hidden');"
+          class="h-10 w-10 rounded-full object-contain logo-spin"
+        />
+        <div id="kbdoor-logo-fallback" class="hidden w-9 h-9 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold text-lg logo-spin">KB</div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-stone-900">KBDOOR</span>
+          <span class="text-xs block text-amber-700 font-semibold -mt-1">DOORS ALGÉRIE</span>
+        </div>
+      </div>
+
+      <!-- Menu Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+        <button onclick="navigate('home')" class="nav-link hover:text-amber-700 transition" data-page="home">Accueil</button>
+        <button onclick="navigate('catalog')" class="nav-link hover:text-amber-700 transition" data-page="catalog">Catalogue</button>
+        <button onclick="navigate('contact')" class="nav-link hover:text-amber-700 transition" data-page="contact">Contact &amp; Devis</button>
+        <button onclick="navigate('tracking')" class="nav-link hover:text-amber-700 transition" data-page="tracking">Suivre ma commande</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button onclick="navigate('cart')" class="relative inline-flex items-center gap-2 bg-stone-900 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span>Panier</span>
+          <span id="cart-badge" class="bg-amber-500 text-stone-950 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+
+        <!-- Bouton Mobile -->
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-200 px-4 py-3 space-y-2">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Accueil</button>
+      <button onclick="navigate('catalog'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Catalogue des produits</button>
+      <button onclick="navigate('configurator'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Configurateur de porte</button>
+      <button onclick="navigate('contact'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Contact &amp; Devis</button>
+      <button onclick="navigate('tracking'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Suivre ma commande</button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="app-content" class="min-h-screen"></main>
+
+  <!-- BARRE DES CONTACTS FLOTTANTE (CENTRÉE VERTICALEMENT À DROITE) -->
+  <aside id="kbdoor-floating-contact-dock" class="kbdoor-floating-dock" aria-label="Accès rapide aux contacts">
+    <button
+      id="kbdoor-dock-toggle-btn"
+      type="button"
+      onclick="toggleFloatingContactDock()"
+      aria-label="Réduire ou afficher la barre des contacts"
+      title="Réduire / Afficher"
+      class="kbdoor-dock-toggle"
+    >
+      <svg id="kbdoor-dock-arrow" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+
+    <div class="kbdoor-dock-panel">
+      <!-- Appel téléphonique -->
+      <a
+        href="tel:+33669091152"
+        aria-label="Appeler KBDOOR Doors"
+        class="kbdoor-dock-btn"
+      >
+        <span class="kbdoor-dock-tooltip">Appeler (0033669091152)</span>
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+        </svg>
+      </a>
+
+      <!-- Email -->
+      <a
+        href="mailto:bendadaabdenour@gmail.com"
+        aria-label="Envoyer un email à KBDOOR Doors"
+        class="kbdoor-dock-btn"
+      >
+        <span class="kbdoor-dock-tooltip">Email (bendadaabdenour@gmail.com)</span>
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+      </a>
+
+      <!-- Chat / Devis direct -->
+      <button
+        type="button"
+        onclick="openFloatingContactChat()"
+        aria-label="Demander un devis ou discuter"
+        class="kbdoor-dock-btn"
+      >
+        <span class="kbdoor-dock-tooltip">Chat &amp; Devis</span>
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M8 6C4.69 6 2 8.24 2 11c0 1.54.84 2.92 2.16 3.83l-.67 2.01 2.22-1.11c.72.18 1.49.27 2.29.27 3.31 0 6-2.24 6-5s-2.69-5-6-5zm-2 4.2a.8.8 0 110-1.6.8.8 0 010 1.6zm4 0a.8.8 0 110-1.6.8.8 0 010 1.6zm6 1.8c-2.98 0-5.4 2.01-5.4 4.5S13.02 21 16 21c.68 0 1.33-.11 1.93-.31l1.98.99-.6-1.8C20.36 19.06 21.4 17.86 21.4 16.5c0-2.49-2.42-4.5-5.4-4.5zm-1.8 5.2a.7.7 0 110-1.4.7.7 0 010 1.4zm3.6 0a.7.7 0 110-1.4.7.7 0 010 1.4z"/>
+        </svg>
+      </button>
+
+      <!-- WhatsApp -->
+      <a
+        href="https://wa.me/33669091152"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Contacter KBDOOR Doors sur WhatsApp"
+        class="kbdoor-dock-btn"
+      >
+        <span class="kbdoor-dock-tooltip">WhatsApp</span>
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.21c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.225 8.225 0 01-1.26-4.34c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.184 8.184 0 012.41 5.83c0 4.54-3.7 8.23-8.22 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.15.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z"/>
+        </svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- CLAVIER NUMÉRIQUE POUR DIMENSIONS PERSONNALISÉES & ÉPAISSEUR DU MUR -->
+  <div id="kbdoor-numeric-keypad" class="fixed bottom-4 right-4 z-50 hidden w-72 rounded-2xl border border-stone-300 bg-white p-4 shadow-2xl">
+    <div class="mb-3 flex items-center justify-between border-b border-stone-100 pb-2">
+      <span id="kbdoor-keypad-title" class="text-xs font-bold uppercase text-stone-600">Clavier numérique</span>
+      <button type="button" onclick="closeNumericKeypad()" class="rounded-lg px-2 py-1 text-xs font-semibold text-stone-500 hover:bg-stone-100">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2">
+      <button type="button" onclick="appendKeypadDigit('1')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">1</button>
+      <button type="button" onclick="appendKeypadDigit('2')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">2</button>
+      <button type="button" onclick="appendKeypadDigit('3')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">3</button>
+      <button type="button" onclick="appendKeypadDigit('4')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">4</button>
+      <button type="button" onclick="appendKeypadDigit('5')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">5</button>
+      <button type="button" onclick="appendKeypadDigit('6')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">6</button>
+      <button type="button" onclick="appendKeypadDigit('7')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">7</button>
+      <button type="button" onclick="appendKeypadDigit('8')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">8</button>
+      <button type="button" onclick="appendKeypadDigit('9')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">9</button>
+      <button type="button" onclick="clearKeypadTarget()" class="rounded-xl border border-red-200 bg-red-50 py-3 text-xs font-bold text-red-700">Effacer</button>
+      <button type="button" onclick="appendKeypadDigit('0')" class="rounded-xl border border-stone-200 bg-stone-50 py-3 text-base font-bold text-stone-900 hover:bg-amber-50">0</button>
+      <button type="button" onclick="closeNumericKeypad()" class="rounded-xl bg-amber-700 py-3 text-xs font-bold text-white">OK</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-stone-900 text-stone-300 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="text-white font-bold text-lg mb-3">KBDOOR Doors Algérie</h3>
+        <p class="text-sm text-stone-400 leading-relaxed">Fabricant algérien spécialisé dans les portes d'intérieur en composite bois-polymère (WPC) haute résistance. Usine et showroom basés à <a href="https://maps.app.goo.gl/iTtm4vZfanYV4fM18" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 underline">BIRTOUTA, Alger</a>.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-3">Navigation</h4>
+        <ul class="space-y-2 text-sm">
+          <li><button onclick="navigate('home')" class="hover:text-amber-400">Présentation de l'usine</button></li>
+          <li><button onclick="navigate('catalog')" class="hover:text-amber-400">Catalogue complet</button></li>
+          <li><button onclick="navigate('configurator')" class="hover:text-amber-400">Configurateur de porte</button></li>
+          <li><button onclick="navigate('contact')" class="hover:text-amber-400">Demander un devis</button></li>
+          <li><button onclick="navigate('tracking')" class="hover:text-amber-400">Suivre ma commande</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-3">Livraison &amp; Paiement</h4>
+        <ul class="space-y-2 text-sm text-stone-400">
+          <li>Livraison rapide vers les 58 Wilayas</li>
+          <li>Paiement à la livraison (Cash)</li>
+          <li>Carte CIB / Edahabia &amp; BaridiMob</li>
+          <li>Garantie fabricant 10 ans</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold mb-3">Showroom &amp; Usine</h4>
+        <p class="text-sm text-stone-400"><a href="https://maps.app.goo.gl/iTtm4vZfanYV4fM18" target="_blank" rel="noopener noreferrer" class="hover:text-amber-400 underline">Zone Industrielle de BIRTOUTA, Alger</a></p>
+        <p class="text-sm text-stone-400 mt-1">Tél : <a href="tel:+33669091152" class="hover:text-amber-400 underline">0033669091152</a></p>
+        <p class="text-sm text-stone-400 mt-1">Email : <a href="mailto:bendadaabdenour@gmail.com" class="hover:text-amber-400 underline">bendadaabdenour@gmail.com</a></p>
+      </div>
+    </div>
+    <div class="border-t border-stone-800 py-4 text-center text-xs text-stone-500">
+      2026 KBDOOR Doors Algérie - Tous droits réservés.
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+    const WHATSAPP_NUMBER = "33669091152";
+
+    const ORDER_STATUSES = [
+      "Commande reçue - en attente de confirmation",
+      "Confirmée",
+      "En préparation",
+      "Expédiée",
+      "Livrée"
+    ];
+
+    const GLAZING_ROOMS = ["cuisine", "salon", "salle-de-bain"];
+
+    const GLAZING_OPTIONS = [
+      {
+        id: "vitre-depoli",
+        name: "Vitrage dépoli sablé",
+        price: 3500,
+        imageUrl: "./images/vitres/vitre-depoli.jpg",
+        fallbackUrl: "./image/porte-vitree.jpg",
+        badgeClass: "bg-sky-100/80 text-sky-900 border-sky-200"
+      },
+      {
+        id: "vitre-clair",
+        name: "Vitrage clair sécurit",
+        price: 4000,
+        imageUrl: "./images/vitres/vitre-clair.jpg",
+        fallbackUrl: "./image/porte-vitree.jpg",
+        badgeClass: "bg-amber-100/80 text-amber-900 border-amber-200"
+      },
+      {
+        id: "vitre-cannele",
+        name: "Vitrage cannelé / strié",
+        price: 4500,
+        imageUrl: "./images/vitres/vitre-cannele.jpg",
+        fallbackUrl: "./image/porte-vitree.jpg",
+        badgeClass: "bg-stone-200/80 text-stone-900 border-stone-300"
+      }
+    ];
+
+    function roomSupportsGlazing(categoryOrNeed) {
+      const val = String(categoryOrNeed || "").toLowerCase();
+      return val.includes("cuisine") || val.includes("salon") || val.includes("bain") || GLAZING_ROOMS.includes(val);
+    }
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: "atlas-cuisine-m1",
+        modelCode: "M1",
+        name: "Porte WPC Atlas Cuisine",
+        category: "Cuisine",
+        basePrice: 48500,
+        imageUrl: "./modeles/Cuisine/M1/MOTIF01-chene-naturel.WEBP",
+        vitreeImageUrl: "./modeles/Cuisine/M1/MOTIF01-chene-naturel-v.WEBP",
+        images: [
+          {
+            label: "Motif 01 - Chêne Naturel",
+            motif: "MOTIF01",
+            url: "./modeles/Cuisine/M1/MOTIF01-chene-naturel.WEBP",
+            vitreeUrl: "./modeles/Cuisine/M1/MOTIF01-chene-naturel-v.WEBP"
+          },
+          {
+            label: "Motif 02 - Noyer Foncé",
+            motif: "MOTIF02",
+            url: "./modeles/Cuisine/M1/MOTIF02-noyer-fonce.WEBP",
+            vitreeUrl: "./modeles/Cuisine/M1/MOTIF02-noyer-fonce-v.WEBP"
+          }
+        ],
+        fallbackPhotoUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+        finitions: {
+          "Chêne Naturel": "./modeles/Cuisine/M1/MOTIF01-chene-naturel.WEBP",
+          "Noyer Foncé": "./modeles/Cuisine/M1/MOTIF02-noyer-fonce.WEBP"
+        },
+        finitionsVitrees: {
+          "Chêne Naturel": "./modeles/Cuisine/M1/MOTIF01-chene-naturel-v.WEBP",
+          "Noyer Foncé": "./modeles/Cuisine/M1/MOTIF02-noyer-fonce-v.WEBP"
+        },
+        desc: "Porte WPC Cuisine — Étanchéité totale, isolation et garantie 10 ans."
+      }
+    ];
+
+    function formatDA(amount) {
+      return String(Math.max(0, Math.round(Number(amount || 0)))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' DA';
+    }
+
+    let COLORS = [
+      { name: "Chêne Naturel", hex: "#b48352", textureUrl: "./images/finitions/chene-naturel.jpg", patternMode: "cover", price: 0, default: true },
+      { name: "Noyer Foncé", hex: "#4a2e1b", textureUrl: "./images/finitions/noyer-fonce.jpg", patternMode: "cover", price: 1500, default: false },
+      { name: "Blanc Satiné", hex: "#f5f5f4", textureUrl: "./images/finitions/Blanc-satiné.jpg", patternMode: "cover", price: 1000, default: false },
+      { name: "Gris Anthracite", hex: "#374151", textureUrl: "./images/finitions/gris-anthracite.jpg", patternMode: "cover", price: 2000, default: false },
+      { name: "Teck Doré", hex: "#a16207", textureUrl: "./images/finitions/teck-dore.jpg", patternMode: "cover", price: 1500, default: false },
+      { name: "Wengé Noir", hex: "#291d18", textureUrl: "./images/finitions/wenge-noir.jpg", patternMode: "cover", price: 2500, default: false }
+    ];
+
+    let DIMENSIONS = [
+      { id: "dim-73x204ss", value: "73 x 204 cm (Standard SDB/Chambre)", label: "73 x 204 cm (Standard SDB/Chambre) — Tarif standard", widthCm: 73, heightCm: 204, price: 0, default: true },
+      { id: "dim-83x204", value: "83 x 204 cm (Standard Pièce de vie)", label: "83 x 204 cm (Standard Pièce de vie) — +1 501 DA", widthCm: 83, heightCm: 204, price: 1501, default: false },
+      { id: "dim-93x204", value: "93 x 204 cm (Large / PMR)", label: "93 x 204 cm (Large / PMR) — +3 000 DA", widthCm: 93, heightCm: 204, price: 3000, default: false },
+      { id: "dim-90x215", value: "90 x 215 cm (Grande hauteur)", label: "90 x 215 cm (Grande hauteur) — +4 500 DA", widthCm: 90, heightCm: 215, price: 4500, default: false }
+    ];
+
+    let CUSTOM_DIMENSION_RATE = {
+      baseWidthCm: 73,
+      baseHeightCm: 204,
+      perCmDA: 150
+    };
+
+    let OPENINGS = [
+      { id: "poussant-droit", value: "Poussant Droit", label: "Poussant Droit", default: true },
+      { id: "poussant-gauche", value: "Poussant Gauche", label: "Poussant Gauche", default: false },
+      { id: "coulissante", value: "Coulissante", label: "Coulissante", default: false }
+    ];
+
+    let HANDLES = [
+      { id: "aucun", value: "Aucun", label: "Aucun — Tarif standard", summaryLabel: "Aucun", price: 0, default: true },
+      { id: "inox-brosse", value: "Poignée inox brossé", label: "Poignée inox brossé — +2 000 DA", summaryLabel: "Poignée inox brossé (+2 000 DA)", price: 2000, default: false },
+      { id: "noir-mat", value: "Poignée noir mat", label: "Poignée noir mat — +2 500 DA", summaryLabel: "Poignée noir mat (+2 500 DA)", price: 2500, default: false },
+      { id: "doree-laiton", value: "Poignée dorée / laiton", label: "Poignée dorée / laiton — +3 500 DA", summaryLabel: "Poignée dorée / laiton (+3 500 DA)", price: 3500, default: false },
+      { id: "serrure-cle", value: "Serrure à clé / condamnation", label: "Serrure à clé / condamnation — +1 800 DA", summaryLabel: "Serrure à clé / condamnation (+1 800 DA)", price: 1800, default: false }
+    ];
+
+    function normalizeFinishMap(rawMap) {
+      const map = {};
+      if (!rawMap || typeof rawMap !== 'object') return map;
+
+      if (Array.isArray(rawMap)) {
+        rawMap.forEach(entry => {
+          if (!entry) return;
+          const key = String(entry.finish || entry.finition || entry.color || entry.name || '').trim();
+          const url = String(entry.imageUrl || entry.url || entry.src || '').trim();
+          if (key && url) map[key.toLowerCase()] = url;
+        });
+        return map;
+      }
+
+      Object.keys(rawMap).forEach(k => {
+        const val = rawMap[k];
+        if (typeof val === 'string' && val.trim()) {
+          map[String(k).trim().toLowerCase()] = val.trim();
+        } else if (val && typeof val === 'object' && val.imageUrl) {
+          map[String(k).trim().toLowerCase()] = String(val.imageUrl).trim();
+        }
+      });
+      return map;
+    }
+
+    function extractMotifCodeFromUrl(url) {
+      const match = String(url || '').match(/\/(MOTIF\d+)-/i);
+      return match ? match[1].toUpperCase() : '';
+    }
+
+    function toVitreeUrl(url) {
+      if (!url) return '';
+      return String(url).replace(/(\.(?:webp|jpg|jpeg|png))$/i, '-v$1');
+    }
+
+    function normalizeModelGallery(rawModel, fallbackUrl) {
+      const list = [];
+      const seen = new Set();
+
+      const addItem = (url, label, motif, vitreeUrl = '') => {
+        const cleanUrl = String(url || '').trim();
+        if (!cleanUrl || seen.has(cleanUrl)) return;
+        seen.add(cleanUrl);
+        list.push({
+          url: cleanUrl,
+          vitreeUrl: String(vitreeUrl || '').trim(),
+          motif: motif || extractMotifCodeFromUrl(cleanUrl) || `MOTIF0${list.length + 1}`,
+          label: label || `Motif 0${list.length + 1}`
+        });
+      };
+
+      if (Array.isArray(rawModel.images)) {
+        rawModel.images.forEach((item, idx) => {
+          if (typeof item === 'string') addItem(item, `Motif 0${idx + 1}`, '');
+          else if (item && typeof item === 'object') {
+            addItem(
+              item.url || item.imageUrl || item.src,
+              item.label || `Motif 0${idx + 1}`,
+              item.motif || '',
+              item.vitreeUrl || ''
+            );
+          }
+        });
+      }
+
+      addItem(rawModel.imageUrl || fallbackUrl, 'Vue principale', '', rawModel.vitreeImageUrl || '');
+      return list;
+    }
+
+    function getActiveModelImage(product, finishName = '', galleryIndex = 0, isVitree = false) {
+      if (!product) return './image/porte.jpg';
+
+      const finMap = product.finitionsMap || normalizeFinishMap(product.finitions || product.variants || product.imagesByFinish);
+      const vitreeMap = product.finitionsVitreesMap || normalizeFinishMap(product.finitionsVitrees || product.vitreeFinitions);
+      const key = String(finishName || '').trim().toLowerCase();
+
+      let baseUrl = '';
+      if (key && finMap[key]) {
+        baseUrl = finMap[key];
+      } else {
+        const gallery = Array.isArray(product.gallery) && product.gallery.length
+          ? product.gallery
+          : normalizeModelGallery(product, product.fallbackPhotoUrl || './image/porte.jpg');
+        const safeIdx = Math.max(0, Math.min(Number(galleryIndex) || 0, gallery.length - 1));
+        baseUrl = (gallery[safeIdx] && gallery[safeIdx].url) || product.imageUrl || product.fallbackPhotoUrl || './image/porte.jpg';
+      }
+
+      if (!isVitree || !roomSupportsGlazing(product.category)) {
+        return baseUrl;
+      }
+
+      if (key && vitreeMap[key]) {
+        return vitreeMap[key];
+      }
+
+      const gallery = Array.isArray(product.gallery) ? product.gallery : [];
+      const matchedGalleryItem = gallery.find(g => g.url === baseUrl) || gallery[galleryIndex];
+      if (matchedGalleryItem && matchedGalleryItem.vitreeUrl) {
+        return matchedGalleryItem.vitreeUrl;
+      }
+
+      if (product.vitreeImageUrl) {
+        return product.vitreeImageUrl;
+      }
+
+      return toVitreeUrl(baseUrl);
+    }
+
+    const KBDOOR_INTEGRATION = {
+      optionsUrl: './configurateur-options.json',
+
+      getCatalogModels(fallbackModels = []) {
+        const raw = window.KBDOOR_CATALOGUE && Array.isArray(window.KBDOOR_CATALOGUE.models)
+          ? window.KBDOOR_CATALOGUE.models
+          : [];
+        if (!raw.length) {
+          return fallbackModels.map((m, idx) => ({
+            ...m,
+            gallery: normalizeModelGallery(m, m.fallbackPhotoUrl || `./image/porte-${idx + 1}.jpg`),
+            finitionsMap: normalizeFinishMap(m.finitions),
+            finitionsVitreesMap: normalizeFinishMap(m.finitionsVitrees)
+          }));
+        }
+
+        return raw.map((m, index) => {
+          const fallback = fallbackModels[index] || {};
+          const basePrice = Number(m.basePriceDA ?? m.basePrice ?? 0);
+          const category = m.category || 'Moderne';
+          const name = m.value || m.name || `Modèle ${index + 1}`;
+          const finitions = m.finitions || m.variants || m.imagesByFinish || fallback.finitions || {};
+          const finitionsVitrees = m.finitionsVitrees || m.vitreeFinitions || fallback.finitionsVitrees || {};
+          const primaryImage = m.imageUrl
+            || (Array.isArray(m.images) && m.images[0] ? (typeof m.images[0] === 'string' ? m.images[0] : m.images[0].url) : '')
+            || fallback.imageUrl
+            || `./image/porte-${index + 1}.jpg`;
+          const gallery = normalizeModelGallery({ ...m, imageUrl: primaryImage }, fallback.fallbackPhotoUrl || './image/porte.jpg');
+
+          return {
+            id: m.id ?? `model-${index + 1}`,
+            modelCode: m.modelCode || m.modele || m.series || '',
+            name,
+            selectLabel: m.label || `${name} (${formatDA(basePrice)})`,
+            category,
+            basePrice,
+            keywords: Array.isArray(m.keywords) ? m.keywords : [],
+            desc: m.desc || `Porte WPC ${category} — Étanchéité totale, isolation et garantie 10 ans.`,
+            imageUrl: primaryImage,
+            vitreeImageUrl: m.vitreeImageUrl || fallback.vitreeImageUrl || '',
+            gallery,
+            fallbackPhotoUrl: m.fallbackPhotoUrl || fallback.fallbackPhotoUrl || './image/porte.jpg',
+            finitions,
+            finitionsMap: normalizeFinishMap(finitions),
+            finitionsVitrees,
+            finitionsVitreesMap: normalizeFinishMap(finitionsVitrees)
+          };
+        });
+      },
+
+      async loadOptions(currentConfig) {
+        try {
+          const res = await fetch(this.optionsUrl, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+
+          const colors = Array.isArray(json.colors) && json.colors.length
+            ? json.colors.map((c, idx) => ({
+                id: c.id || `color-${idx + 1}`,
+                name: c.name || c.label || c.value || `Coloris ${idx + 1}`,
+                hex: c.hex || '#b48352',
+                textureUrl: c.textureUrl || c.patternUrl || c.imageUrl || c.img || '',
+                patternMode: c.patternMode || (c.repeat ? 'repeat' : 'cover'),
+                price: Number(c.supplementDA ?? c.priceDA ?? c.price ?? 0),
+                default: Boolean(c.default)
+              }))
+            : null;
+
+          const dimensions = Array.isArray(json.dimensions) && json.dimensions.length
+            ? json.dimensions.map(d => ({
+                id: d.id || d.value,
+                value: d.value,
+                label: d.label || d.value,
+                widthCm: Number(d.widthCm) || null,
+                heightCm: Number(d.heightCm) || null,
+                price: Number(d.supplementDA ?? d.priceDA ?? d.price ?? 0),
+                default: Boolean(d.default)
+              }))
+            : null;
+
+          const openings = Array.isArray(json.openingDirections) && json.openingDirections.length
+            ? json.openingDirections.map(o => ({
+                id: o.id || o.value,
+                value: o.value,
+                label: o.label || o.value,
+                default: Boolean(o.default)
+              }))
+            : null;
+
+          const handles = Array.isArray(json.handles) && json.handles.length
+            ? json.handles.map(h => {
+                const price = Number(h.supplementDA ?? h.priceDA ?? h.price ?? 0);
+                return {
+                  id: h.id || h.value,
+                  value: h.value,
+                  label: h.label || h.value,
+                  summaryLabel: price > 0 ? `${h.value} (+${formatDA(price)})` : h.value,
+                  price,
+                  default: Boolean(h.default)
+                };
+              })
+            : null;
+
+          const customRateSource = json.customDimensionRate || json.customDimensions || null;
+          const customDimensionRate = customRateSource ? {
+            baseWidthCm: Number(customRateSource.baseWidthCm ?? CUSTOM_DIMENSION_RATE.baseWidthCm) || 73,
+            baseHeightCm: Number(customRateSource.baseHeightCm ?? CUSTOM_DIMENSION_RATE.baseHeightCm) || 204,
+            perCmDA: Number(customRateSource.perCmDA ?? customRateSource.supplementPerCmDA ?? CUSTOM_DIMENSION_RATE.perCmDA) || 0
+          } : null;
+
+          return {
+            colors,
+            dimensions,
+            openings,
+            handles,
+            customDimensionRate,
+            defaults: {
+              color: colors ? (colors.find(c => c.default) || colors[0]) : currentConfig.color,
+              dimension: dimensions ? (dimensions.find(d => d.default) || dimensions[0]) : currentConfig.dimension,
+              opening: openings ? (openings.find(o => o.default) || openings[0]).value : currentConfig.opening,
+              handle: handles ? (handles.find(h => h.default) || handles[0]) : currentConfig.handle
+            }
+          };
+        } catch (err) {
+          console.warn('Options JSON non chargées (repli sur les valeurs par défaut) :', err);
+          return null;
+        }
+      }
+    };
+
+    let PRODUCTS = KBDOOR_INTEGRATION.getCatalogModels(DEFAULT_PRODUCTS);
+
+    const WILAYAS = [
+      { code: "16", name: "16 - Alger", fee: 1500 },
+      { code: "09", name: "09 - Blida", fee: 2000 },
+      { code: "35", name: "35 - Boumerdès", fee: 2000 },
+      { code: "42", name: "42 - Tipaza", fee: 2200 },
+      { code: "31", name: "31 - Oran", fee: 3500 },
+      { code: "25", name: "25 - Constantine", fee: 3500 },
+      { code: "19", name: "19 - Sétif", fee: 3200 },
+      { code: "23", name: "23 - Annaba", fee: 3800 },
+      { code: "15", name: "15 - Tizi Ouzou", fee: 2500 },
+      { code: "06", name: "06 - Béjaïa", fee: 2800 },
+      { code: "30", name: "30 - Ouargla", fee: 5000 },
+      { code: "01", name: "01 - Adrar", fee: 6500 }
+    ];
+
+    function escapeHtml(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsAttr(val) {
+      return String(val == null ? '' : val)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function safeReadArray(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    let activeKeypadField = null;
+    let floatingDockCollapsed = false;
+
+    function toggleFloatingContactDock() {
+      floatingDockCollapsed = !floatingDockCollapsed;
+      syncFloatingContactDock();
+    }
+
+    function syncFloatingContactDock() {
+      const dock = document.getElementById('kbdoor-floating-contact-dock');
+      const arrow = document.getElementById('kbdoor-dock-arrow');
+      if (!dock) return;
+
+      // Évite le chevauchement visuel avec le bouton flottant du configurateur en bas à droite
+      const isConfiguratorNeedsStep = state.page === 'configurator' && state.wizard && state.wizard.step === 'needs';
+      if (isConfiguratorNeedsStep) {
+        dock.style.top = '38%';
+      } else {
+        dock.style.top = '50%';
+      }
+
+      dock.classList.toggle('is-collapsed', floatingDockCollapsed);
+      if (arrow) {
+        arrow.style.transform = floatingDockCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    function openFloatingContactChat() {
+      if (state.page !== 'contact') {
+        navigate('contact');
+        setTimeout(() => {
+          const msgInput = document.getElementById('contact-msg');
+          if (msgInput) msgInput.focus();
+        }, 120);
+      } else {
+        const msgInput = document.getElementById('contact-msg');
+        if (msgInput) {
+          msgInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          msgInput.focus();
+        }
+      }
+    }
+
+    function getDefaultFinishColor() {
+      return COLORS.find(c => c.default) || COLORS[0];
+    }
+
+    function getModelSignature(product) {
+      if (!product) return '';
+      if (product.modelCode) return String(product.modelCode).trim().toLowerCase();
+
+      const folderMatch = String(product.imageUrl || '').match(/\/modeles\/[^/]+\/([^/]+)\//i);
+      if (folderMatch) return folderMatch[1].trim().toLowerCase();
+
+      const cleanName = String(product.name || '')
+        .replace(/porte\s*wpc\s*/i, '')
+        .replace(/\b(chambre|salon|cuisine|salle\s*de\s*bain|vitree|vitrée)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
+      return cleanName || String(product.id || '').toLowerCase();
+    }
+
+    function getDoorsMatchingModel(product) {
+      if (!product) return [];
+      const targetSig = getModelSignature(product);
+      const matching = PRODUCTS.filter(p =>
+        String(p.id) === String(product.id) || getModelSignature(p) === targetSig
+      );
+      return matching.length ? matching : [product];
+    }
+
+    function getDoorsForModelAndFinish(baseProduct, selectedColorObj) {
+      const matchingDoors = getDoorsMatchingModel(baseProduct);
+      const activeColor = selectedColorObj || getDefaultFinishColor();
+      const glazingPrice = GLAZING_OPTIONS[0]?.price || 3500;
+      const entries = [];
+
+      matchingDoors.forEach(door => {
+        const canBeVitree = roomSupportsGlazing(door.category);
+        const stdImg = getActiveModelImage(door, activeColor.name, 0, false);
+
+        entries.push({
+          selectionKey: `${door.id}__std`,
+          door,
+          isVitree: false,
+          colorObj: activeColor,
+          title: `${door.name} — Non vitrée`,
+          badge: `${door.category} • Non vitrée`,
+          price: door.basePrice + (activeColor.price || 0),
+          imageUrl: stdImg
+        });
+
+        if (canBeVitree) {
+          const vitreeImg = getActiveModelImage(door, activeColor.name, 0, true);
+          entries.push({
+            selectionKey: `${door.id}__vitree`,
+            door,
+            isVitree: true,
+            colorObj: activeColor,
+            title: `${door.name} — Vitrée`,
+            badge: `${door.category} • Vitrée`,
+            price: door.basePrice + (activeColor.price || 0) + glazingPrice,
+            imageUrl: vitreeImg
+          });
+        }
+      });
+
+      return entries;
+    }
+
+    function parseDoorSelectionKey(key) {
+      const str = String(key || '');
+      const match = str.match(/^(.*)__(std|vitree)$/);
+      if (match) {
+        return {
+          doorId: match[1],
+          isVitree: match[2] === 'vitree'
+        };
+      }
+      return {
+        doorId: str,
+        isVitree: false
+      };
+    }
+
+    function createInitialWizard(product, forceVitree = false) {
+      const defaultKey = product
+        ? `${product.id}__${forceVitree && roomSupportsGlazing(product.category) ? 'vitree' : 'std'}`
+        : null;
+      return {
+        modelId: product ? product.id : null,
+        primaryDoorKey: defaultKey,
+        step: 'needs',
+        selectedDoorIds: defaultKey ? [defaultKey] : [],
+        selectedVariantIndex: 0,
+        selectedMotifCode: 'MOTIF01',
+        doorQueue: [],
+        currentDoorIndex: 0,
+        lockedColor: getDefaultFinishColor(),
+        configuredDoors: []
+      };
+    }
+
+    let state = {
+      page: 'home',
+      filter: 'Toutes',
+      selectedProduct: PRODUCTS[0],
+      galleryIndex: 0,
+      wizard: createInitialWizard(PRODUCTS[0], false),
+      config: {
+        color: getDefaultFinishColor(),
+        wallThickness: '',
+        dimension: DIMENSIONS.find(d => d.default) || DIMENSIONS[0],
+        customWidth: '',
+        customHeight: '',
+        opening: (OPENINGS.find(o => o.default) || OPENINGS[0]).value,
+        handle: HANDLES.find(h => h.default) || HANDLES[0],
+        glazingEnabled: false,
+        glazingOption: GLAZING_OPTIONS[0],
+        glazingDropdownOpen: false,
+        frame: "Cadre WPC 12 cm inclus",
+        framePrice: 0,
+        qty: 1
+      },
+      cart: safeReadArray('dz_wpc_cart'),
+      selectedWilaya: WILAYAS[0],
+      paymentMethod: 'Paiement à la livraison (Cash)',
+      prefillContact: '',
+      trackingOrderId: '',
+      trackingPhone: ''
+    };
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      if (!badge) return;
+      const count = state.cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+      badge.textContent = count;
+    }
+
+    function saveCart() {
+      localStorage.setItem('dz_wpc_cart', JSON.stringify(state.cart));
+      updateCartBadge();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function navigate(page, productId = null, trackingId = null, trackingPhone = null) {
+      closeNumericKeypad();
+      state.page = page;
+      if (productId != null) {
+        const found = PRODUCTS.find(p => String(p.id) === String(productId));
+        if (found) {
+          state.selectedProduct = found;
+          state.galleryIndex = 0;
+          const defaultFinish = getDefaultFinishColor();
+          state.config.color = defaultFinish;
+          const initialVitree = Boolean(state.config.glazingEnabled && roomSupportsGlazing(found.category));
+          state.wizard = createInitialWizard(found, initialVitree);
+          state.wizard.lockedColor = defaultFinish;
+        }
+      } else if (page === 'configurator') {
+        if (!state.wizard || state.wizard.modelId !== state.selectedProduct.id) {
+          const defaultFinish = getDefaultFinishColor();
+          state.config.color = defaultFinish;
+          state.wizard = createInitialWizard(state.selectedProduct, state.config.glazingEnabled);
+          state.wizard.lockedColor = defaultFinish;
+        }
+      }
+      if (trackingId) {
+        state.trackingOrderId = String(trackingId).trim().toUpperCase();
+      }
+      if (trackingPhone) {
+        state.trackingPhone = String(trackingPhone).trim();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function handlePhotoError(imgEl, heightClass) {
+      if (imgEl.dataset.fallback && imgEl.src !== imgEl.dataset.fallback) {
+        imgEl.src = imgEl.dataset.fallback;
+        imgEl.dataset.fallback = '';
+        return;
+      }
+      const fallbackBox = document.createElement('div');
+      fallbackBox.className = 'flex ' + heightClass + ' w-full items-center justify-center rounded-xl bg-stone-200/70 text-xs text-stone-500';
+      fallbackBox.textContent = 'Photo indisponible';
+      imgEl.replaceWith(fallbackBox);
+    }
+
+    function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null) {
+      const effectiveFinish = finishName || getDefaultFinishColor().name;
+      const isVitree = Boolean(glazingInfo && glazingInfo.enabled);
+      const primarySrc = getActiveModelImage(product, effectiveFinish, galleryIndex, isVitree);
+      const standardSrc = getActiveModelImage(product, effectiveFinish, galleryIndex, false);
+      const fallbackSrc = primarySrc !== standardSrc
+        ? standardSrc
+        : (product.fallbackPhotoUrl && primarySrc !== product.fallbackPhotoUrl ? product.fallbackPhotoUrl : '');
+
+      const altText = `${product.name} — ${effectiveFinish}${isVitree ? ' (Vitrée)' : ''}`;
+      const hasGlazing = Boolean(isVitree && glazingInfo && glazingInfo.option);
+
+      return `
+        <div class="relative w-full">
+          <img
+            src="${escapeHtml(primarySrc)}"
+            alt="${escapeHtml(altText)}"
+            data-fallback="${escapeHtml(fallbackSrc)}"
+            onerror="handlePhotoError(this, '${escapeJsAttr(imgHeightClass)}')"
+            class="mx-auto ${imgHeightClass} w-full rounded-xl object-contain ${extraImgClass}"
+          />
+          ${hasGlazing ? `
+            <div class="mt-2 inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-semibold ${escapeHtml(glazingInfo.option.badgeClass)}">
+              <img
+                src="${escapeHtml(glazingInfo.option.imageUrl)}"
+                alt="${escapeHtml(glazingInfo.option.name)}"
+                data-fallback="${escapeHtml(glazingInfo.option.fallbackUrl || './image/porte-vitree.jpg')}"
+                onerror="if (this.dataset.fallback && this.src !== this.dataset.fallback) { this.src = this.dataset.fallback; this.dataset.fallback = ''; } else { this.classList.add('hidden'); }"
+                class="h-5 w-5 rounded object-cover border border-stone-300"
+              />
+              <span>Vitrage : ${escapeHtml(glazingInfo.option.name)}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const defaultFinishName = getDefaultFinishColor().name;
+      return `
+        <div class="fade-in">
+          <section class="bg-stone-900 text-white py-16 md:py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <span class="inline-block bg-amber-600/20 text-amber-400 border border-amber-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+                  FABRICATION 100% ALGÉRIENNE - BIRTOUTA, ALGER
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mb-6">
+                  L'excellence des portes en <span class="text-amber-500">WPC</span> nouvelle génération.
+                </h1>
+                <p class="text-stone-300 text-base sm:text-lg mb-8 leading-relaxed">
+                  Alliez l'esthétique noble du bois naturel à la résistance absolue des polymères. Nos portes sont 100% étanches, anti-termites, isolantes et garanties 10 ans.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                  <button onclick="navigate('catalog')" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-6 py-3.5 rounded-xl transition shadow-lg">
+                    Explorer le catalogue
+                  </button>
+                </div>
+              </div>
+              <div class="bg-stone-800/70 border border-stone-700 rounded-2xl p-4 sm:p-5 text-center">
+                <div class="rounded-xl overflow-hidden bg-stone-900">
+                  <img
+                    src="./images/maison.webp"
+                    data-alt-src="./image/maison.webp"
+                    alt="Maison contemporaine équipée de menuiseries et portes"
+                    onerror="if (this.dataset.altSrc && this.src.indexOf(this.dataset.altSrc.slice(1)) === -1) { this.src = this.dataset.altSrc; this.dataset.altSrc = ''; } else { this.style.display='none'; document.getElementById('hero-maison-fallback').classList.remove('hidden'); }"
+                    class="w-full h-96 object-cover"
+                  />
+                  <div id="hero-maison-fallback" class="hidden flex h-96 w-full items-center justify-center bg-stone-800 text-xs text-stone-400">
+                    Photo indisponible
+                  </div>
+                </div>
+                <p class="text-xs text-stone-400 mt-3">Intégration architecturale — Portes &amp; menuiseries WPC KBDOOR</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+              <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Pourquoi choisir nos portes en WPC ?</h2>
+              <p class="text-stone-600 mt-2">Conçues dans notre unité de production à Alger pour résister au climat et à l'usage intensif.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold mb-4">100%</div>
+                <h3 class="font-bold text-stone-900 mb-2">Étanchéité Totale</h3>
+                <p class="text-sm text-stone-600">Ne gonfle jamais au contact de l'eau. Parfait pour les salles de bain et cuisines.</p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-4">ECO</div>
+                <h3 class="font-bold text-stone-900 mb-2">Anti-Termites &amp; Imputrescible</h3>
+                <p class="text-sm text-stone-600">Matériau composite inattaquable par les insectes, champignons ou l'humidité.</p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold mb-4">-32dB</div>
+                <h3 class="font-bold text-stone-900 mb-2">Isolation Acoustique</h3>
+                <p class="text-sm text-stone-600">Structure haute densité avec joint périphérique réduisant efficacement les nuisances sonores.</p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold mb-4">58</div>
+                <h3 class="font-bold text-stone-900 mb-2">Livraison 58 Wilayas</h3>
+                <p class="text-sm text-stone-600">Expédition sécurisée partout en Algérie pour particuliers, promoteurs et architectes.</p>
+              </div>
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold mb-4">SRV</div>
+                <h3 class="font-bold text-stone-900 mb-2">Service Pose &amp; Maintenance</h3>
+                <p class="text-sm text-stone-600">Installation soignée et entretien minimal au quotidien sans vernis ni traitement particulier.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-stone-100 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+                <div>
+                  <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Nos modèles phares</h2>
+                  <p class="text-stone-600">Choisissez vos dimensions, finitions et accessoires sur chaque modèle.</p>
+                </div>
+                <button onclick="navigate('catalog')" class="text-amber-700 font-semibold hover:underline">Voir tout le catalogue -&gt;</button>
+              </div>
+              <div class="featured-banner-wrap">
+                <div class="featured-banner-track">
+                  ${[...PRODUCTS, ...PRODUCTS].map(p => `<div class="featured-banner-item">${renderProductCard(p, false, false, defaultFinishName)}</div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderProductCard(p, isFeatured = false, isVitree = false, finishName = '') {
+      const showVitree = Boolean(isVitree && roomSupportsGlazing(p.category));
+      const activeFinish = finishName || getDefaultFinishColor().name;
+      const displayPrice = p.basePrice + (showVitree ? (GLAZING_OPTIONS[0]?.price || 3500) : 0);
+
+      return `
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col h-full">
+          <div class="bg-stone-100 p-4">
+            ${renderProductPhoto(p, 'h-64', '', activeFinish, 0, showVitree ? { enabled: true, option: null } : null)}
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
+                ${escapeHtml(p.category)}${showVitree ? ' • Vitrée' : ''}
+              </span>
+              <span class="font-bold text-stone-900">${formatDA(displayPrice)}</span>
+            </div>
+            <h3 class="text-lg font-bold text-stone-900 mb-2">${escapeHtml(p.name)}${showVitree ? ' (Vitrée)' : ''}</h3>
+            <p class="text-sm text-stone-600 mb-6 flex-1">${escapeHtml(p.desc)}</p>
+            <button
+              onclick="state.config.glazingEnabled=${showVitree ? 'true' : 'false'}; navigate('configurator', '${escapeJsAttr(p.id)}');"
+              class="w-full bg-stone-900 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition text-sm"
+            >
+              Commander
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCatalog() {
+      const categories = ['Toutes', 'Chambre', 'Salon', 'Cuisine', 'Salle de Bain'];
+      if (!categories.includes(state.filter)) state.filter = 'Toutes';
+      const defaultFinishName = getDefaultFinishColor().name;
+
+      const filtered = state.filter === 'Toutes'
+        ? PRODUCTS
+        : PRODUCTS.filter(p => {
+            const cat = String(p.category || '').toLowerCase();
+            if (state.filter === 'Chambre') return cat.includes('chambre') || cat.includes('classique');
+            if (state.filter === 'Salon') return cat.includes('moderne') || cat.includes('vitree') || cat.includes('salon');
+            if (state.filter === 'Cuisine') return cat.includes('cuisine') || cat.includes('moderne') || cat.includes('vitree');
+            if (state.filter === 'Salle de Bain') return cat.includes('bain');
+            return cat === state.filter.toLowerCase();
+          });
+
+      const catalogCards = [];
+      filtered.forEach(p => {
+        catalogCards.push(renderProductCard(p, false, false, defaultFinishName));
+        if (roomSupportsGlazing(p.category)) {
+          catalogCards.push(renderProductCard(p, false, true, defaultFinishName));
+        }
+      });
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-stone-900">Catalogue des Portes WPC</h1>
+            <p class="text-stone-600 mt-1">Sélectionnez un modèle pour accéder au configurateur de dimensions, finitions et accessoires.</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-8">
+            ${categories.map(cat => `
+              <button onclick="state.filter='${escapeJsAttr(cat)}'; render();" class="px-4 py-2 rounded-full text-sm font-medium transition ${state.filter === cat ? 'bg-amber-700 text-white' : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'}">
+                ${escapeHtml(cat)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            ${catalogCards.join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openNumericKeypad(fieldName, titleText) {
+      activeKeypadField = fieldName;
+      const pad = document.getElementById('kbdoor-numeric-keypad');
+      const title = document.getElementById('kbdoor-keypad-title');
+      if (title) title.textContent = titleText;
+      if (pad) pad.classList.remove('hidden');
+    }
+
+    function closeNumericKeypad() {
+      activeKeypadField = null;
+      const pad = document.getElementById('kbdoor-numeric-keypad');
+      if (pad) pad.classList.add('hidden');
+    }
+
+    function appendKeypadDigit(digit) {
+      if (!activeKeypadField) return;
+      const current = String(state.config[activeKeypadField] || '');
+      if (current.length >= 3) return;
+      if (activeKeypadField === 'wallThickness') {
+        updateWallThickness(current + digit);
+        return;
+      }
+      updateCustomDimensions(
+        activeKeypadField === 'customWidth' ? current + digit : state.config.customWidth,
+        activeKeypadField === 'customHeight' ? current + digit : state.config.customHeight
+      );
+    }
+
+    function clearKeypadTarget() {
+      if (!activeKeypadField) return;
+      if (activeKeypadField === 'wallThickness') {
+        updateWallThickness('');
+        return;
+      }
+      updateCustomDimensions(
+        activeKeypadField === 'customWidth' ? '' : state.config.customWidth,
+        activeKeypadField === 'customHeight' ? '' : state.config.customHeight
+      );
+    }
+
+    function updateWallThickness(rawValue) {
+      const cleaned = String(rawValue || '').replace(/[^0-9]/g, '');
+      state.config.wallThickness = cleaned;
+      const previewEl = document.getElementById('kbdoor-wall-thickness-summary');
+      if (previewEl) {
+        previewEl.textContent = cleaned ? `${cleaned} cm` : 'Non renseignée (Standard)';
+      }
+      const inputEl = document.getElementById('kbdoor-wall-thickness');
+      if (inputEl && inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+    }
+
+    function updateCustomDimensions(widthRaw, heightRaw) {
+      const w = String(widthRaw || '').replace(/[^0-9]/g, '');
+      const h = String(heightRaw || '').replace(/[^0-9]/g, '');
+      state.config.customWidth = w;
+      state.config.customHeight = h;
+
+      if (!w && !h) {
+        state.config.dimension = DIMENSIONS.find(d => d.default) || DIMENSIONS[0];
+        render();
+        return;
+      }
+
+      const wN = parseInt(w, 10);
+      const hN = parseInt(h, 10);
+
+      if (!isNaN(wN) && !isNaN(hN)) {
+        const preset = DIMENSIONS.find(d => {
+          if (d.widthCm && d.heightCm) {
+            return d.widthCm === wN && d.heightCm === hN;
+          }
+          const m = d.value.match(/(\d{1,3})\s*[x×]\s*(\d{1,3})/);
+          return m && parseInt(m[1], 10) === wN && parseInt(m[2], 10) === hN;
+        });
+        if (preset) {
+          state.config.dimension = preset;
+          render();
+          return;
+        }
+      }
+
+      const dimLabel = `${w || '?'} x ${h || '?'} cm`;
+      const extraW = !isNaN(wN) ? Math.max(0, wN - CUSTOM_DIMENSION_RATE.baseWidthCm) * CUSTOM_DIMENSION_RATE.perCmDA : 0;
+      const extraH = !isNaN(hN) ? Math.max(0, hN - CUSTOM_DIMENSION_RATE.baseHeightCm) * CUSTOM_DIMENSION_RATE.perCmDA : 0;
+      const customPrice = Math.round(extraW + extraH);
+
+      state.config.dimension = {
+        value: dimLabel,
+        label: `Dimensions : ${dimLabel}`,
+        price: customPrice,
+        isCustom: true
+      };
+      render();
+    }
+
+    function selectStandardDimension(val) {
+      const found = DIMENSIONS.find(d => d.value === val);
+      if (found) {
+        state.config.dimension = found;
+        state.config.customWidth = '';
+        state.config.customHeight = '';
+        closeNumericKeypad();
+        render();
+      }
+    }
+
+    function getActiveGlazingPrice(categoryOrNeed) {
+      if (!roomSupportsGlazing(categoryOrNeed) || !state.config.glazingEnabled) return 0;
+      const opt = state.config.glazingOption || GLAZING_OPTIONS[0];
+      return Number(opt && opt.price ? opt.price : 0);
+    }
+
+    function calculateConfigTotal(doorProduct = null) {
+      const targetDoor = doorProduct || state.selectedProduct;
+      const unitPrice =
+        targetDoor.basePrice +
+        state.config.color.price +
+        state.config.dimension.price +
+        state.config.handle.price +
+        state.config.framePrice +
+        getActiveGlazingPrice(targetDoor.category);
+      return { unitPrice, total: unitPrice * state.config.qty };
+    }
+
+    function updateFinishesScrollButtons() {
+      const track = document.getElementById('kbdoor-finishes-track');
+      const leftBtn = document.getElementById('kbdoor-finishes-prev');
+      const rightBtn = document.getElementById('kbdoor-finishes-next');
+      if (!track) return;
+
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const atStart = track.scrollLeft <= 2;
+      const atEnd = maxScroll <= 2 || track.scrollLeft >= maxScroll - 2;
+
+      if (leftBtn) {
+        leftBtn.disabled = atStart;
+        leftBtn.classList.toggle('opacity-35', atStart);
+        leftBtn.classList.toggle('cursor-not-allowed', atStart);
+      }
+      if (rightBtn) {
+        rightBtn.disabled = atEnd;
+        rightBtn.classList.toggle('opacity-35', atEnd);
+        rightBtn.classList.toggle('cursor-not-allowed', atEnd);
+      }
+    }
+
+    function scrollFinishesTrack(direction) {
+      const track = document.getElementById('kbdoor-finishes-track');
+      if (!track) return;
+      const step = Math.max(240, Math.round(track.clientWidth * 0.7));
+      track.scrollBy({
+        left: direction * step,
+        behavior: 'smooth'
+      });
+    }
+
+    function selectModelFinish(colorIdx) {
+      const track = document.getElementById('kbdoor-finishes-track');
+      const prevScrollLeft = track ? track.scrollLeft : 0;
+
+      const chosenColor = COLORS[colorIdx] || getDefaultFinishColor();
+      state.config.color = chosenColor;
+
+      if (state.wizard) {
+        state.wizard.lockedColor = chosenColor;
+        state.wizard.configuredDoors = state.wizard.configuredDoors.map(d => {
+          const doorModel = PRODUCTS.find(p => p.name === d.productName) || state.selectedProduct;
+          const isVitree = Boolean(d.glazingLabel && d.glazingLabel.startsWith('Vitrée'));
+          return {
+            ...d,
+            color: chosenColor.name,
+            hex: chosenColor.hex,
+            previewImageUrl: getActiveModelImage(doorModel, chosenColor.name, 0, isVitree)
+          };
+        });
+      }
+      render();
+
+      requestAnimationFrame(() => {
+        const updatedTrack = document.getElementById('kbdoor-finishes-track');
+        if (updatedTrack) {
+          updatedTrack.scrollLeft = prevScrollLeft;
+          updateFinishesScrollButtons();
+        }
+      });
+    }
+
+    function toggleConfiguratorDoor(selectionKey) {
+      if (!state.wizard) state.wizard = createInitialWizard(state.selectedProduct, state.config.glazingEnabled);
+      const list = state.wizard.selectedDoorIds;
+      const idx = list.findIndex(id => String(id) === String(selectionKey));
+      if (idx === -1) {
+        list.push(selectionKey);
+      } else if (list.length > 1) {
+        list.splice(idx, 1);
+      }
+      render();
+    }
+
+    function applyQueueEntryToConfig(rawEntry) {
+      const parsed = parseDoorSelectionKey(rawEntry);
+      const doorModel = PRODUCTS.find(p => String(p.id) === String(parsed.doorId)) || state.selectedProduct;
+      const activeFinish = (state.wizard && state.wizard.lockedColor) || state.config.color || getDefaultFinishColor();
+
+      state.selectedProduct = doorModel;
+      state.wizard.modelId = doorModel.id;
+      state.config.color = activeFinish;
+      state.wizard.lockedColor = activeFinish;
+      state.config.glazingEnabled = parsed.isVitree && roomSupportsGlazing(doorModel.category);
+      return doorModel;
+    }
+
+    function confirmConfiguratorDoors() {
+      if (!state.wizard) state.wizard = createInitialWizard(state.selectedProduct, state.config.glazingEnabled);
+      const selectedKeys = state.wizard.selectedDoorIds.length
+        ? state.wizard.selectedDoorIds
+        : [`${state.selectedProduct.id}__${state.config.glazingEnabled && roomSupportsGlazing(state.selectedProduct.category) ? 'vitree' : 'std'}`];
+
+      state.wizard.doorQueue = [...selectedKeys];
+      state.wizard.currentDoorIndex = 0;
+      state.wizard.configuredDoors = [];
+      state.wizard.step = 'configure';
+      state.config.glazingDropdownOpen = false;
+      applyQueueEntryToConfig(state.wizard.doorQueue[0]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function nextDoorConfiguration() {
+      if (!state.wizard || state.wizard.step !== 'configure') {
+        addToCart();
+        return;
+      }
+
+      const rawQueueEntry = state.wizard.doorQueue[state.wizard.currentDoorIndex];
+      const parsed = parseDoorSelectionKey(rawQueueEntry);
+      const activeDoorProduct = PRODUCTS.find(p => String(p.id) === String(parsed.doorId)) || state.selectedProduct;
+      const { unitPrice } = calculateConfigTotal(activeDoorProduct);
+
+      const supportsGlazing = roomSupportsGlazing(activeDoorProduct.category);
+      const hasGlazing = supportsGlazing && state.config.glazingEnabled;
+      const glazingOpt = hasGlazing ? (state.config.glazingOption || GLAZING_OPTIONS[0]) : null;
+      const glazingSummary = supportsGlazing
+        ? (hasGlazing ? `Vitrée (${glazingOpt.name}, +${formatDA(glazingOpt.price)})` : 'Non vitrée')
+        : null;
+
+      const previewImg = getActiveModelImage(activeDoorProduct, state.config.color.name, 0, hasGlazing);
+      state.wizard.lockedColor = state.config.color;
+
+      state.wizard.configuredDoors.push({
+        uid: Date.now() + Math.random(),
+        needLabel: activeDoorProduct.category,
+        productName: activeDoorProduct.name,
+        color: state.config.color.name,
+        hex: state.config.color.hex,
+        previewImageUrl: previewImg,
+        glazingLabel: glazingSummary,
+        glazingImageUrl: glazingOpt ? glazingOpt.imageUrl : '',
+        wallThickness: state.config.wallThickness ? `${state.config.wallThickness} cm` : '',
+        dimension: state.config.dimension.value,
+        opening: state.config.opening,
+        handle: state.config.handle.summaryLabel,
+        unitPrice,
+        qty: state.config.qty
+      });
+
+      state.config.glazingDropdownOpen = false;
+
+      if (state.wizard.currentDoorIndex + 1 < state.wizard.doorQueue.length) {
+        state.wizard.currentDoorIndex += 1;
+        state.config.qty = 1;
+        applyQueueEntryToConfig(state.wizard.doorQueue[state.wizard.currentDoorIndex]);
+        render();
+      } else {
+        state.cart.push(...state.wizard.configuredDoors);
+        saveCart();
+        state.wizard = createInitialWizard(state.selectedProduct, false);
+        navigate('cart');
+      }
+    }
+
+    function renderConfigurator() {
+      if (!state.wizard || state.wizard.modelId !== state.selectedProduct.id) {
+        state.wizard = createInitialWizard(state.selectedProduct, state.config.glazingEnabled);
+      }
+
+      if (state.wizard.step === 'needs') {
+        const activeFinish = state.config.color || getDefaultFinishColor();
+        const modelEntries = getDoorsForModelAndFinish(state.selectedProduct, activeFinish);
+
+        const preferredEntry = modelEntries.find(e =>
+          String(e.selectionKey) === String(state.wizard.primaryDoorKey)
+        ) || modelEntries.find(e =>
+          String(e.door.id) === String(state.selectedProduct.id) &&
+          e.isVitree === Boolean(state.config.glazingEnabled)
+        ) || modelEntries[0];
+
+        if (preferredEntry && !state.wizard.primaryDoorKey) {
+          state.wizard.primaryDoorKey = preferredEntry.selectionKey;
+        }
+
+        if (!state.wizard.selectedDoorIds.length && preferredEntry) {
+          state.wizard.selectedDoorIds = [preferredEntry.selectionKey];
+        }
+
+        const primaryEntry = preferredEntry || null;
+        const otherEntries = primaryEntry
+          ? modelEntries.filter(e => String(e.selectionKey) !== String(primaryEntry.selectionKey))
+          : modelEntries;
+
+        const renderModelDoorCard = (entry, isPrimary = false) => {
+          const isChecked = state.wizard.selectedDoorIds.some(id => String(id) === String(entry.selectionKey));
+          const fallbackImg = getActiveModelImage(entry.door, activeFinish.name, 0, false);
+          return `
+            <label class="rounded-2xl border p-4 transition cursor-pointer flex flex-col justify-between ${
+              isChecked
+                ? 'border-amber-600 bg-amber-50/70 ring-2 ring-amber-600/20'
+                : 'border-stone-200 hover:border-stone-300 bg-white'
+            }">
+              <div>
+                <div class="bg-stone-100 rounded-xl p-3 mb-3 relative">
+                  <span class="absolute top-2 left-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${
+                    entry.isVitree ? 'bg-sky-700 text-white' : 'bg-stone-800 text-white'
+                  }">
+                    ${entry.isVitree ? 'Vitrée' : 'Non vitrée'}
+                  </span>
+                  ${isPrimary ? `
+                    <span class="absolute top-2 right-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-600 text-white shadow-sm">
+                      Sélectionnée
+                    </span>
+                  ` : ''}
+                  <img
+                    src="${escapeHtml(entry.imageUrl)}"
+                    alt="${escapeHtml(entry.title)} — ${escapeHtml(activeFinish.name)}"
+                    data-fallback="${escapeHtml(fallbackImg !== entry.imageUrl ? fallbackImg : (entry.door.fallbackPhotoUrl || './image/porte.jpg'))}"
+                    onerror="handlePhotoError(this, 'h-56')"
+                    class="h-56 w-full object-contain rounded-lg"
+                  />
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-amber-700">${escapeHtml(entry.badge)}</span>
+                    <h3 class="font-bold text-stone-900 text-sm mt-0.5">${escapeHtml(entry.title)}</h3>
+                  </div>
+                  <input
+                    type="checkbox"
+                    ${isChecked ? 'checked' : ''}
+                    onchange="toggleConfiguratorDoor('${escapeJsAttr(entry.selectionKey)}')"
+                    class="mt-1 h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+              <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between text-xs">
+                <span class="flex items-center gap-1.5 text-stone-600">
+                  <span class="w-3 h-3 rounded-full border border-stone-300 inline-block" style="background-color:${escapeHtml(activeFinish.hex)}"></span>
+                  <strong>${escapeHtml(activeFinish.name)}</strong>
+                </span>
+                <span class="font-bold text-stone-900">${formatDA(entry.price)}</span>
+              </div>
+            </label>
+          `;
+        };
+
+        const modelTitle = getModelSignature(state.selectedProduct).toUpperCase() || state.selectedProduct.name;
+        const selectedCount = state.wizard.selectedDoorIds.length;
+
+        return `
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-28 fade-in">
+            <div class="mb-5">
+              <button onclick="navigate('catalog')" class="text-sm text-amber-700 font-medium hover:underline mb-1">&lt;- Retour au catalogue</button>
+              <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
+                Toutes les portes du modèle : <span class="text-amber-700">${escapeHtml(modelTitle)}</span>
+              </h1>
+              <p class="text-stone-600 text-sm mt-1">
+                Finition sélectionnée : <strong>${escapeHtml(activeFinish.name)}</strong>${activeFinish.default ? ' (Finition de base)' : ''} — Changez la finition ci-dessous pour actualiser automatiquement les aperçus vitrés et non vitrés.
+              </p>
+            </div>
+
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-8">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">
+                    1. Choisir la finition (actualise les images des portes)
+                  </h2>
+                  <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                    Actuelle : ${escapeHtml(activeFinish.name)} ${activeFinish.price === 0 ? '(Incluse)' : '(+' + formatDA(activeFinish.price) + ')'}
+                  </span>
+                </div>
+
+                <!-- Rangée de finitions sur une ligne avec flèches gauche et droite stylisées -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                  <button
+                    id="kbdoor-finishes-prev"
+                    type="button"
+                    onclick="scrollFinishesTrack(-1)"
+                    aria-label="Défiler les finitions vers la gauche"
+                    title="Défiler à gauche"
+                    class="group shrink-0 h-11 w-11 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200"
+                  >
+                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+
+                  <div
+                    id="kbdoor-finishes-track"
+                    onscroll="updateFinishesScrollButtons()"
+                    class="finishes-scroll-track flex-1 flex flex-nowrap gap-3 overflow-x-auto py-1 px-0.5 snap-x snap-mandatory"
+                  >
+                    ${COLORS.map((c, idx) => {
+                      const isSelected = activeFinish.name === c.name;
+                      const swatchStyle = c.textureUrl
+                        ? `background-image: url('${escapeJsAttr(c.textureUrl)}'); background-size: cover; background-position: center;`
+                        : `background-color: ${escapeHtml(c.hex)};`;
+                      return `
+                        <button
+                          type="button"
+                          onclick="selectModelFinish(${idx})"
+                          class="snap-start shrink-0 w-40 flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition ${
+                            isSelected
+                              ? 'border-amber-600 bg-amber-50 ring-2 ring-amber-600/20'
+                              : 'border-stone-200 hover:border-stone-300 bg-white'
+                          }"
+                        >
+                          <div class="flex items-center justify-between w-full">
+                            <span class="w-8 h-8 rounded-lg border border-stone-300 shrink-0" style="${swatchStyle}"></span>
+                            ${c.default ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-stone-200 text-stone-700">Base</span>' : ''}
+                          </div>
+                          <div class="w-full">
+                            <span class="text-xs font-bold block text-stone-900 truncate">${escapeHtml(c.name)}</span>
+                            <span class="text-[11px] text-stone-500">${c.price === 0 ? 'Inclus' : '+' + formatDA(c.price)}</span>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <button
+                    id="kbdoor-finishes-next"
+                    type="button"
+                    onclick="scrollFinishesTrack(1)"
+                    aria-label="Défiler les finitions vers la droite"
+                    title="Défiler à droite"
+                    class="group shrink-0 h-11 w-11 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200"
+                  >
+                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              ${primaryEntry ? `
+                <div class="pt-6 border-t border-stone-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">
+                      2. Porte sélectionnée depuis le catalogue
+                    </h2>
+                    <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      Modèle choisi • ${escapeHtml(activeFinish.name)}
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${renderModelDoorCard(primaryEntry, true)}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${otherEntries.length ? `
+                <div class="pt-6 border-t border-stone-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">
+                      3. Autres portes disponibles pour ce modèle (Non vitrées &amp; Vitrées)
+                    </h2>
+                    <span class="text-xs text-stone-500">${otherEntries.length} autre(s) déclinaison(s) en ${escapeHtml(activeFinish.name)}</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    ${otherEntries.map(entry => renderModelDoorCard(entry, false)).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Un seul bouton flottant à droite -->
+            <button
+              type="button"
+              onclick="confirmConfiguratorDoors()"
+              class="group fixed bottom-6 right-6 z-40 inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 active:scale-[0.98] text-white px-5 py-3.5 shadow-2xl shadow-amber-950/35 ring-2 ring-white/80 transition-all duration-200"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-stone-950/25 text-sm font-black">
+                ${selectedCount}
+              </span>
+              <span class="text-left leading-tight">
+                <span class="block text-sm font-extrabold tracking-tight">Configurer les portes sélectionnées</span>
+                <span class="block text-[11px] font-medium text-amber-100">Finition : ${escapeHtml(activeFinish.name)}</span>
+              </span>
+              <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }
+
+      const rawQueueEntry = state.wizard.doorQueue[state.wizard.currentDoorIndex];
+      const parsedEntry = parseDoorSelectionKey(rawQueueEntry);
+      const activeDoorProduct = PRODUCTS.find(p => String(p.id) === String(parsedEntry.doorId)) || state.selectedProduct;
+      const isLastDoor = state.wizard.currentDoorIndex === state.wizard.doorQueue.length - 1;
+
+      if (state.wizard.lockedColor) {
+        state.config.color = state.wizard.lockedColor;
+      }
+
+      const { unitPrice, total } = calculateConfigTotal(activeDoorProduct);
+      const dimSummary = state.config.dimension.value;
+      const wallSummary = state.config.wallThickness ? `${state.config.wallThickness} cm` : 'Non renseignée (Standard)';
+      const handleSummary = state.config.handle.summaryLabel;
+      const finishName = state.config.color ? state.config.color.name : getDefaultFinishColor().name;
+      const supportsGlazing = roomSupportsGlazing(activeDoorProduct.category);
+      const activeGlazingOption = state.config.glazingOption || GLAZING_OPTIONS[0];
+      const glazingPreviewInfo = {
+        enabled: supportsGlazing && Boolean(state.config.glazingEnabled),
+        option: activeGlazingOption
+      };
+
+      const syncedPreviewSrc = getActiveModelImage(
+        activeDoorProduct,
+        finishName,
+        0,
+        glazingPreviewInfo.enabled
+      );
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <button onclick="state.wizard.step='needs'; render();" class="text-sm text-amber-700 font-medium hover:underline mb-1">&lt;- Retour aux portes du modèle</button>
+              <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
+                Porte ${state.wizard.currentDoorIndex + 1}/${state.wizard.doorQueue.length} — ${escapeHtml(activeDoorProduct.name)}${glazingPreviewInfo.enabled ? ' (Vitrée)' : ' (Non vitrée)'}
+              </h1>
+              <p class="text-xs text-stone-500 mt-0.5">Catégorie : ${escapeHtml(activeDoorProduct.category)} • Finition : ${escapeHtml(finishName)}</p>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl text-right">
+              <span class="text-xs text-amber-800 block">Prix unitaire configuré</span>
+              <span id="kbdoor-unit-price" class="text-xl font-extrabold text-amber-900">${formatDA(unitPrice)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm lg:sticky lg:top-24 text-center">
+              <div id="kbdoor-door-preview-box" class="bg-stone-100 rounded-xl p-4 mb-4">
+                <div class="relative w-full">
+                  <img
+                    src="${escapeHtml(syncedPreviewSrc)}"
+                    alt="${escapeHtml(activeDoorProduct.name)} — ${escapeHtml(finishName)}"
+                    data-fallback="${escapeHtml(activeDoorProduct.fallbackPhotoUrl || './image/porte.jpg')}"
+                    onerror="handlePhotoError(this, 'h-96')"
+                    class="mx-auto h-96 w-full rounded-xl object-contain"
+                  />
+                  ${glazingPreviewInfo.enabled ? `
+                    <div class="mt-2 inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-semibold ${escapeHtml(glazingPreviewInfo.option.badgeClass)}">
+                      <img
+                        src="${escapeHtml(glazingPreviewInfo.option.imageUrl)}"
+                        alt="${escapeHtml(glazingPreviewInfo.option.name)}"
+                        data-fallback="${escapeHtml(glazingPreviewInfo.option.fallbackUrl || './image/porte-vitree.jpg')}"
+                        onerror="if (this.dataset.fallback && this.src !== this.dataset.fallback) { this.src = this.dataset.fallback; this.dataset.fallback = ''; } else { this.classList.add('hidden'); }"
+                        class="h-5 w-5 rounded object-cover border border-stone-300"
+                      />
+                      <span>Vitrage : ${escapeHtml(glazingPreviewInfo.option.name)}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="text-left bg-stone-50 p-4 rounded-xl border border-stone-200 text-xs space-y-1.5">
+                <p><strong>Pièce / Catégorie :</strong> ${escapeHtml(activeDoorProduct.category)}</p>
+                <p><strong>Modèle :</strong> ${escapeHtml(activeDoorProduct.name)}</p>
+                <p><strong>Finition / Coloris :</strong> ${escapeHtml(finishName)}</p>
+                <p><strong>Épaisseur du mur :</strong> <span id="kbdoor-wall-thickness-summary">${escapeHtml(wallSummary)}</span></p>
+                <p><strong>Dimensions :</strong> ${escapeHtml(dimSummary)}</p>
+                <p><strong>Ouverture :</strong> ${escapeHtml(state.config.opening)}</p>
+                <p><strong>Quincaillerie :</strong> ${escapeHtml(handleSummary)}</p>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+              <!-- ÉPAISSEUR DU MUR -->
+              <div>
+                <label for="kbdoor-wall-thickness" class="block text-sm font-bold text-stone-900 mb-1.5">
+                  Épaisseur du mur (cm)
+                </label>
+                <div class="flex items-center gap-3">
+                  <input
+                    id="kbdoor-wall-thickness"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="Ex. 12, 15, 20..."
+                    value="${escapeHtml(state.config.wallThickness)}"
+                    onclick="openNumericKeypad('wallThickness', 'Épaisseur du mur (cm)')"
+                    oninput="updateWallThickness(this.value)"
+                    class="w-full sm:w-64 rounded-xl border border-stone-300 bg-amber-50/40 px-4 py-2.5 text-sm font-semibold text-stone-900 focus:border-amber-600 focus:outline-none"
+                  />
+                  <span class="text-xs font-semibold text-stone-500">cm (pour adapter la largeur du cadre WPC)</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="kbdoor-dimensions-select" class="block text-sm font-bold text-stone-900 mb-2">Dimensions (Largeur x Hauteur)</label>
+                <div class="space-y-3">
+                  <select id="kbdoor-dimensions-select" onchange="selectStandardDimension(this.value)" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-medium text-stone-900 focus:border-amber-600 focus:outline-none">
+                    ${DIMENSIONS.map(d => `<option value="${escapeHtml(d.value)}" ${!state.config.dimension.isCustom && state.config.dimension.value === d.value ? 'selected' : ''}>${escapeHtml(d.label)}</option>`).join('')}
+                    ${state.config.dimension.isCustom ? `<option value="${escapeHtml(state.config.dimension.value)}" selected>${escapeHtml(state.config.dimension.label)}</option>` : ''}
+                  </select>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label for="kbdoor-custom-width" class="mb-1 block text-xs font-semibold text-stone-700">Largeur (cm)</label>
+                      <input
+                        id="kbdoor-custom-width"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Ex. 83"
+                        value="${escapeHtml(state.config.customWidth)}"
+                        onclick="openNumericKeypad('customWidth', 'Largeur (cm)')"
+                        oninput="updateCustomDimensions(this.value, state.config.customHeight)"
+                        class="w-full rounded-xl border border-stone-300 bg-amber-50/40 px-4 py-2.5 text-sm font-semibold focus:border-amber-600 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label for="kbdoor-custom-height" class="mb-1 block text-xs font-semibold text-stone-700">Hauteur (cm)</label>
+                      <input
+                        id="kbdoor-custom-height"
+                        type="text"
+                        inputmode="numeric"
+                        placeholder="Ex. 204"
+                        value="${escapeHtml(state.config.customHeight)}"
+                        onclick="openNumericKeypad('customHeight', 'Hauteur (cm)')"
+                        oninput="updateCustomDimensions(state.config.customWidth, this.value)"
+                        class="w-full rounded-xl border border-stone-300 bg-amber-50/40 px-4 py-2.5 text-sm font-semibold focus:border-amber-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label for="kbdoor-opening-direction-select" class="block text-sm font-bold text-stone-900 mb-2">Sens d'ouverture</label>
+                <select id="kbdoor-opening-direction-select" onchange="state.config.opening = this.value; render();" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-medium text-stone-900 focus:border-amber-600 focus:outline-none">
+                  ${OPENINGS.map(op => `<option value="${escapeHtml(op.value)}" ${state.config.opening === op.value ? 'selected' : ''}>${escapeHtml(op.label)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label for="kbdoor-handles-select" class="block text-sm font-bold text-stone-900 mb-2">Poignées</label>
+                <select id="kbdoor-handles-select" onchange="state.config.handle = HANDLES.find(h => h.value === this.value) || HANDLES[0]; render();" class="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm font-medium text-stone-900 focus:border-amber-600 focus:outline-none">
+                  ${HANDLES.map(h => `<option value="${escapeHtml(h.value)}" ${state.config.handle.value === h.value ? 'selected' : ''}>${escapeHtml(h.label)}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-bold">Quantité :</span>
+                  <div class="flex items-center border border-stone-300 rounded-xl overflow-hidden">
+                    <button type="button" onclick="if(state.config.qty>1){state.config.qty--; render();}" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 font-bold">-</button>
+                    <span class="px-4 py-2 font-bold text-sm">${state.config.qty}</span>
+                    <button type="button" onclick="state.config.qty++; render();" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 font-bold">+</button>
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <span class="text-xs text-stone-500 block">Total configuration</span>
+                  <span id="kbdoor-total-price" class="text-2xl font-extrabold text-stone-900">${formatDA(total)}</span>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button type="button" onclick="nextDoorConfiguration()" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3.5 rounded-xl shadow transition">
+                  ${isLastDoor ? 'Ajouter au panier' : 'Suivant'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart() {
+      const { unitPrice } = calculateConfigTotal();
+      const previewImg = getActiveModelImage(state.selectedProduct, state.config.color.name, state.galleryIndex, false);
+      state.cart.push({
+        uid: Date.now(),
+        productName: state.selectedProduct.name,
+        color: state.config.color.name,
+        hex: state.config.color.hex,
+        previewImageUrl: previewImg,
+        wallThickness: state.config.wallThickness ? `${state.config.wallThickness} cm` : '',
+        dimension: state.config.dimension.value,
+        opening: state.config.opening,
+        handle: state.config.handle.summaryLabel,
+        unitPrice,
+        qty: state.config.qty
+      });
+      saveCart();
+      navigate('cart');
+    }
+
+    function removeCartItem(uid) {
+      state.cart = state.cart.filter(item => item.uid !== uid);
+      saveCart();
+      render();
+    }
+
+    function updateCartQty(uid, delta) {
+      const item = state.cart.find(i => i.uid === uid);
+      if (item) {
+        item.qty = Math.max(1, item.qty + delta);
+        saveCart();
+        render();
+      }
+    }
+
+    function renderCart() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+      const shipping = state.cart.length > 0 ? state.selectedWilaya.fee : 0;
+      const grandTotal = subtotal + shipping;
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <h1 class="text-3xl font-bold text-stone-900 mb-8">Votre Panier &amp; Commande</h1>
+
+          ${state.cart.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+              <p class="text-stone-600 mb-6">Votre panier est actuellement vide.</p>
+              <button onclick="navigate('catalog')" class="bg-amber-600 text-white font-semibold px-6 py-3 rounded-xl">Découvrir nos portes WPC</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div class="lg:col-span-7 space-y-4">
+                ${state.cart.map(item => {
+                  const previewStyle = item.previewImageUrl
+                    ? `background-image: url('${escapeJsAttr(item.previewImageUrl)}'); background-size: cover; background-position: center;`
+                    : `background-color: ${escapeHtml(item.hex)};`;
+                  return `
+                  <div class="bg-white p-5 rounded-2xl border border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-20 rounded border border-stone-300 shrink-0" style="${previewStyle}"></div>
+                      <div>
+                        <h3 class="font-bold text-stone-900">${escapeHtml(item.productName)}${item.needLabel ? ' — ' + escapeHtml(item.needLabel) : ''}</h3>
+                        <p class="text-xs text-stone-500 mt-0.5">${escapeHtml(item.color)} - ${escapeHtml(item.dimension)}${item.wallThickness ? ' • Mur : ' + escapeHtml(item.wallThickness) : ''}</p>
+                        ${item.glazingLabel ? `<p class="text-xs text-stone-600">Vitrage : ${escapeHtml(item.glazingLabel)}</p>` : ''}
+                        <p class="text-xs text-stone-500">Ouverture : ${escapeHtml(item.opening)}${item.handle ? ' • Quincaillerie : ' + escapeHtml(item.handle) : ''}</p>
+                        <p class="text-sm font-bold text-amber-700 mt-1">${formatDA(item.unitPrice)} / unité</p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 self-end sm:self-center">
+                      <div class="flex items-center border border-stone-200 rounded-lg">
+                        <button onclick="updateCartQty(${item.uid}, -1)" class="px-2.5 py-1 hover:bg-stone-100">-</button>
+                        <span class="px-3 text-sm font-semibold">${item.qty}</span>
+                        <button onclick="updateCartQty(${item.uid}, 1)" class="px-2.5 py-1 hover:bg-stone-100">+</button>
+                      </div>
+                      <button onclick="removeCartItem(${item.uid})" class="text-red-600 hover:bg-red-50 p-2 rounded-lg text-xs font-semibold">
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                `;
+                }).join('')}
+              </div>
+
+              <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-5">
+                <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3">Livraison &amp; Règlement (Algérie)</h2>
+
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Nom complet / Entreprise *</label>
+                  <input id="order-name" type="text" placeholder="Ex: Mohamed Benali" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"/>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Téléphone (Algérie) *</label>
+                  <input id="order-phone" type="tel" placeholder="Ex: 0550 00 00 00" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"/>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Wilaya de livraison *</label>
+                  <select onchange="state.selectedWilaya = WILAYAS.find(w => w.code === this.value); render();" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                    ${WILAYAS.map(w => `<option value="${w.code}" ${w.code === state.selectedWilaya.code ? 'selected' : ''}>${escapeHtml(w.name)} (+${formatDA(w.fee)})</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-1">Adresse précise *</label>
+                  <input id="order-address" type="text" placeholder="Commune, quartier, rue..." class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"/>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-stone-700 mb-2">Mode de paiement</label>
+                  <div class="space-y-2">
+                    ${["Paiement à la livraison (Cash)", "Carte CIB / Edahabia (SATIM)", "BaridiMob / Virement CCP"].map(pm => `
+                      <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer ${state.paymentMethod === pm ? 'border-amber-600 bg-amber-50' : 'border-stone-200'}">
+                        <input type="radio" name="pay" ${state.paymentMethod === pm ? 'checked' : ''} onchange="state.paymentMethod='${escapeJsAttr(pm)}'; render();"/>
+                        <span class="text-xs font-semibold text-stone-800">${escapeHtml(pm)}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="border-t border-stone-200 pt-4 space-y-2 text-sm">
+                  <div class="flex justify-between text-stone-600"><span>Sous-total portes</span><span>${formatDA(subtotal)}</span></div>
+                  <div class="flex justify-between text-stone-600"><span>Livraison (${escapeHtml(state.selectedWilaya.name)})</span><span>${formatDA(shipping)}</span></div>
+                  <div class="flex justify-between text-lg font-extrabold text-stone-900 pt-2 border-t border-stone-100"><span>Total TTC</span><span>${formatDA(grandTotal)}</span></div>
+                </div>
+
+                <button onclick="submitOrder(${grandTotal})" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow transition">
+                  Confirmer la commande
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function submitOrder(totalAmount) {
+      const name = document.getElementById('order-name').value.trim();
+      const phone = document.getElementById('order-phone').value.trim();
+      const address = document.getElementById('order-address').value.trim();
+
+      if (!name || !phone || !address) {
+        alert("Veuillez renseigner votre nom, numéro de téléphone et adresse de livraison.");
+        return;
+      }
+
+      const orderRecord = {
+        id: 'CMD-' + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString('fr-FR'),
+        client: name,
+        phone,
+        wilaya: state.selectedWilaya.name,
+        address,
+        payment: state.paymentMethod,
+        status: ORDER_STATUSES[0],
+        total: formatDA(totalAmount),
+        items: state.cart
+      };
+
+      const orders = safeReadArray('dz_wpc_orders');
+      orders.unshift(orderRecord);
+      localStorage.setItem('dz_wpc_orders', JSON.stringify(orders));
+
+      try {
+        await saveToSupabase('commandes', orderRecord);
+      } catch (error) {
+        document.getElementById('app-content').innerHTML = `
+          <div class="max-w-xl mx-auto px-4 py-20 text-center fade-in">
+            <h1 class="text-2xl font-bold text-red-700 mb-3">Commande non confirmée</h1>
+            <p class="text-stone-700 text-sm">La commande <strong>${escapeHtml(orderRecord.id)}</strong> n’a pas pu être enregistrée dans notre base. Réessayez ou contactez-nous.</p>
+          </div>
+        `;
+        return;
+      }
+
+      state.cart = [];
+      saveCart();
+
+      const waText = encodeURIComponent(`Bonjour KBDOOR, je viens de passer la commande ${orderRecord.id} (${orderRecord.total}) pour livraison à ${orderRecord.wilaya}. Client : ${name} (${phone}).`);
+      document.getElementById('app-content').innerHTML = `
+        <div class="max-w-xl mx-auto px-4 py-20 text-center fade-in">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">OK</div>
+          <h1 class="text-2xl font-bold text-stone-900 mb-2">Commande enregistrée (${escapeHtml(orderRecord.id)})</h1>
+          <p class="text-stone-600 text-sm mb-6">Merci ${escapeHtml(name)}. Notre service commercial à Alger vous contactera au <strong>${escapeHtml(phone)}</strong> sous 24h pour confirmer la livraison vers <strong>${escapeHtml(orderRecord.wilaya)}</strong>.</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="navigate('tracking', null, '${escapeJsAttr(orderRecord.id)}', '${escapeJsAttr(phone)}')" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Suivre ma commande</button>
+            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Confirmer via WhatsApp</a>
+            <button onclick="navigate('home')" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-6 py-3 rounded-xl text-sm transition">Retour à l'accueil</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function normalizeTrackingPhone(value) {
+      return String(value || '').replace(/[^0-9]/g, '').replace(/^(?:00213|213)/, '0');
+    }
+
+    function hasSupabaseConfig() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    function renderOrderTracking() {
+      return `
+        <div class="max-w-2xl mx-auto px-4 sm:px-6 py-12 fade-in">
+          <h1 class="text-3xl font-bold text-stone-900 mb-3">Suivre ma commande</h1>
+          <p class="text-stone-600 mb-8">Saisissez le numéro de commande et le téléphone utilisés lors de votre achat.</p>
+          <form onsubmit="return trackOrder(event)" class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+            <div>
+              <label for="tracking-order-id" class="mb-1 block text-sm font-semibold text-stone-900">Numéro de commande</label>
+              <input
+                id="tracking-order-id"
+                type="text"
+                required
+                value="${escapeHtml(state.trackingOrderId)}"
+                class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm"
+                placeholder="Ex. CMD-123456"
+              />
+            </div>
+            <div>
+              <label for="tracking-phone" class="mb-1 block text-sm font-semibold text-stone-900">Téléphone de la commande</label>
+              <input
+                id="tracking-phone"
+                type="tel"
+                required
+                value="${escapeHtml(state.trackingPhone)}"
+                class="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm"
+                placeholder="Numéro complet utilisé pour la commande"
+              />
+              <p class="mt-1 text-xs text-stone-500">Saisissez le numéro complet (au moins 8 chiffres), pas seulement l’indicatif.</p>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-amber-700 px-4 py-3 font-bold text-white hover:bg-amber-600 transition">
+              Consulter le statut
+            </button>
+            <div id="tracking-result" role="status" aria-live="polite"></div>
+          </form>
+          <p class="mt-5 text-sm text-stone-500">
+            ${hasSupabaseConfig()
+              ? 'Le suivi consulte le statut enregistré dans notre base de données.'
+              : 'Le suivi consulte les commandes enregistrées sur cet appareil.'}
+          </p>
+        </div>
+      `;
+    }
+
+    function trackOrder(event) {
+      event.preventDefault();
+      const result = document.getElementById('tracking-result');
+      if (!result) return false;
+      result.replaceChildren();
+
+      const orderIdInput = document.getElementById('tracking-order-id');
+      const phoneInput = document.getElementById('tracking-phone');
+      const orderId = (orderIdInput ? orderIdInput.value : state.trackingOrderId).trim().toUpperCase();
+      const rawPhone = phoneInput ? phoneInput.value : state.trackingPhone;
+      const phone = normalizeTrackingPhone(rawPhone);
+
+      state.trackingOrderId = orderId;
+      state.trackingPhone = rawPhone.trim();
+
+      if (phone.length < 8) {
+        result.textContent = 'Saisissez le numéro de téléphone complet utilisé lors de la commande (au moins 8 chiffres).';
+        return false;
+      }
+
+      if (hasSupabaseConfig()) {
+        result.textContent = 'Recherche de votre commande…';
+        lookupOrderStatus(orderId, phone, result);
+        return false;
+      }
+
+      let orders;
+      try {
+        orders = JSON.parse(localStorage.getItem('dz_wpc_orders') || '[]');
+      } catch (_) {
+        result.textContent = 'Impossible de lire les commandes enregistrées sur cet appareil.';
+        return false;
+      }
+
+      if (!Array.isArray(orders)) {
+        result.textContent = 'Les données locales des commandes sont invalides.';
+        return false;
+      }
+
+      const order = orders.find(item =>
+        String(item.id || '').trim().toUpperCase() === orderId &&
+        normalizeTrackingPhone(item.phone) === phone
+      );
+
+      if (!order) {
+        result.textContent = 'Commande introuvable. Vérifiez le numéro de commande et le téléphone saisis.';
+        return false;
+      }
+
+      displayOrderStatus(result, order);
+      return false;
+    }
+
+    async function lookupOrderStatus(orderId, phone, result) {
+      try {
+        const response = await fetch(SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/suivre_commande', {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_id: orderId, p_phone: phone })
+        });
+
+        if (!response.ok) {
+          const error = new Error('HTTP ' + response.status + ': ' + await response.text());
+          error.status = response.status;
+          throw error;
+        }
+
+        const orders = await response.json();
+        if (!Array.isArray(orders)) throw new Error('Réponse de suivi invalide.');
+        if (orders.length === 0) {
+          result.textContent = 'Aucune commande ne correspond à ces informations dans la base. Vérifiez le numéro et le téléphone. Si la commande est visible uniquement sur cet appareil, contactez-nous pour confirmer son enregistrement.';
+          return;
+        }
+        displayOrderStatus(result, orders[0]);
+      } catch (error) {
+        console.error('Échec de la recherche de commande :', error);
+        if (error.status === 404) {
+          result.textContent = 'La fonction de suivi n’est pas installée dans Supabase. Exécutez supabase/tracking.sql dans SQL Editor, puis réessayez.';
+        } else if (error.status === 401 || error.status === 403) {
+          result.textContent = 'Supabase a refusé la consultation. Vérifiez la clé publique et les droits de la fonction suivre_commande.';
+        } else {
+          result.textContent = 'Le suivi est indisponible (HTTP ' + (error.status || 'réseau') + '). Vérifiez que supabase/tracking.sql a été exécuté, puis réessayez.';
+        }
+      }
+    }
+
+    function displayOrderStatus(result, order) {
+      result.replaceChildren();
+      const card = document.createElement('div');
+      card.className = 'mt-2 rounded-xl border border-stone-200 bg-white p-5 text-stone-900';
+
+      const reference = document.createElement('p');
+      reference.className = 'font-semibold';
+      reference.textContent = 'Commande ' + order.id;
+
+      const status = document.createElement('p');
+      const currentStatus = order.status || ORDER_STATUSES[0];
+      status.className = 'mt-1 text-sm font-semibold ' + (currentStatus === 'Annulée' ? 'text-red-700' : 'text-emerald-800');
+      status.textContent = 'Statut actuel : ' + currentStatus;
+      card.append(reference, status);
+
+      const steps = [...ORDER_STATUSES];
+      if (currentStatus === 'Annulée') {
+        const note = document.createElement('p');
+        note.className = 'mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800';
+        note.textContent = 'Cette commande a été annulée. Contactez-nous si vous souhaitez plus d’informations.';
+        card.appendChild(note);
+      }
+
+      const currentStep = steps.indexOf(currentStatus);
+      const list = document.createElement('ol');
+      list.className = 'mt-6 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-5';
+      list.setAttribute('aria-label', 'Étapes de la commande');
+
+      steps.forEach(function (step, index) {
+        const item = document.createElement('li');
+        item.className = 'relative flex flex-col items-center gap-2 text-center text-xs sm:text-sm';
+
+        if (index < steps.length - 1) {
+          const connector = document.createElement('span');
+          connector.setAttribute('aria-hidden', 'true');
+          connector.className = 'absolute left-[calc(50%+14px)] top-3 hidden h-0.5 w-[calc(100%-4px)] sm:block ' +
+            (currentStep > index ? 'bg-emerald-500' : 'bg-stone-200');
+          item.appendChild(connector);
+        }
+
+        const marker = document.createElement('span');
+        const isComplete = currentStep >= 0 && index < currentStep;
+        const isCurrent = currentStep === index;
+        marker.className = 'relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ' +
+          (isComplete ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-amber-700 text-white' : 'bg-stone-200 text-stone-500');
+        marker.textContent = isComplete ? '✓' : String(index + 1);
+
+        const label = document.createElement('span');
+        label.className = isComplete || isCurrent ? 'font-semibold text-stone-900' : 'text-stone-500';
+        label.textContent = step + (isCurrent ? ' (actuelle)' : '');
+
+        item.append(marker, label);
+        list.appendChild(item);
+      });
+
+      card.appendChild(list);
+      result.appendChild(card);
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const orders = safeReadArray('dz_wpc_orders');
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        localStorage.setItem('dz_wpc_orders', JSON.stringify(orders));
+        render();
+      }
+    }
+
+    function renderContact() {
+      return `
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <h1 class="text-3xl font-bold text-stone-900 mb-2">Contact &amp; Demande de Devis</h1>
+          <p class="text-stone-600 mb-8">Projet immobilier, commande en gros ou dimensions spéciales ? Écrivez-nous directement.</p>
+
+          <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Nom / Société *</label>
+                <input id="contact-name" type="text" placeholder="Votre nom" class="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm"/>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Téléphone *</label>
+                <input id="contact-phone" type="tel" placeholder="05XX XX XX XX" class="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Wilaya</label>
+              <select id="contact-wilaya" class="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+                ${WILAYAS.map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Votre message ou détails du projet *</label>
+              <textarea id="contact-msg" rows="4" placeholder="Précisez les modèles, quantités ou dimensions souhaitées..." class="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm">${escapeHtml(state.prefillContact)}</textarea>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="submitContact()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition">
+                Envoyer la demande
+              </button>
+              <button onclick="sendContactWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition">
+                Envoyer sur WhatsApp Business
+              </button>
+            </div>
+            <p id="contact-feedback" class="text-sm font-semibold text-emerald-700 hidden"></p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitContact() {
+      const name = document.getElementById('contact-name').value.trim();
+      const phone = document.getElementById('contact-phone').value.trim();
+      const wilaya = document.getElementById('contact-wilaya').value;
+      const message = document.getElementById('contact-msg').value.trim();
+
+      if (!name || !phone || !message) {
+        alert("Veuillez remplir tous les champs obligatoires.");
+        return;
+      }
+
+      const lead = { date: new Date().toLocaleString('fr-FR'), name, phone, wilaya, message };
+      const leads = safeReadArray('dz_wpc_leads');
+      leads.unshift(lead);
+      localStorage.setItem('dz_wpc_leads', JSON.stringify(leads));
+
+      await saveToSupabase('demandes_contact', lead);
+      state.prefillContact = '';
+
+      const fb = document.getElementById('contact-feedback');
+      fb.textContent = "Votre demande a bien été enregistrée. Notre équipe vous répondra rapidement.";
+      fb.classList.remove('hidden');
+    }
+
+    function sendContactWhatsApp() {
+      const name = document.getElementById('contact-name').value.trim() || 'Client';
+      const wilaya = document.getElementById('contact-wilaya').value;
+      const message = document.getElementById('contact-msg').value.trim() || 'Demande de renseignements portes WPC';
+      const text = encodeURIComponent(`Bonjour KBDOOR, je suis ${name} (${wilaya}). ${message}`);
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank');
+    }
+
+    async function saveToSupabase(table, payload) {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+      const isOrder = table === 'commandes';
+      const endpoint = isOrder ? '/rest/v1/rpc/enregistrer_commande' : '/rest/v1/' + table;
+      try {
+        const response = await fetch(SUPABASE_URL.replace(/\/$/, '') + endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify(isOrder ? { p_order: payload } : payload)
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status + ': ' + await response.text());
+        }
+      } catch (e) {
+        console.error("Erreur Supabase:", e);
+        if (isOrder) throw e;
+      }
+    }
+
+    function exportOrdersToCSV() {
+      const orders = safeReadArray('dz_wpc_orders');
+      if (orders.length === 0) {
+        alert("Aucune commande à exporter.");
+        return;
+      }
+      let csvContent = "\uFEFFID Commande;Date;Client;Téléphone;Wilaya;Adresse;Paiement;Statut;Total\n";
+      orders.forEach(o => {
+        csvContent += `"${o.id}";"${o.date}";"${o.client}";"${o.phone}";"${o.wilaya}";"${o.address}";"${o.payment}";"${o.status || ORDER_STATUSES[0]}";"${o.total}"\n`;
+      });
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'commandes_kbdoor.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function renderAdmin() {
+      const orders = safeReadArray('dz_wpc_orders');
+      const leads = safeReadArray('dz_wpc_leads');
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <h1 class="text-2xl font-bold text-stone-900">Tableau de bord Administrateur</h1>
+            <div class="flex items-center gap-3">
+              <button onclick="exportOrdersToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                Exporter en Excel (.csv)
+              </button>
+              <span class="text-xs bg-stone-200 px-3 py-1.5 rounded-full">${hasSupabaseConfig() ? 'Connecté à Supabase' : 'Stockage local actif'}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white p-6 rounded-2xl border border-stone-200">
+              <h2 class="font-bold text-lg mb-4">Commandes reçues (${orders.length})</h2>
+              ${orders.length === 0 ? '<p class="text-sm text-stone-500">Aucune commande enregistrée.</p>' : orders.map(o => `
+                <div class="border-b border-stone-100 py-3.5 text-sm space-y-2">
+                  <div class="flex justify-between font-bold">
+                    <span>${escapeHtml(o.id)} - ${escapeHtml(o.client)}</span>
+                    <span class="text-emerald-700">${escapeHtml(o.total)}</span>
+                  </div>
+                  <p class="text-xs text-stone-500">${escapeHtml(o.wilaya)} - ${escapeHtml(o.phone)} - ${escapeHtml(o.payment)}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <label class="text-xs font-semibold text-stone-700">Statut :</label>
+                    <select onchange="updateOrderStatus('${escapeJsAttr(o.id)}', this.value)" class="border border-stone-300 rounded-lg px-2.5 py-1 text-xs bg-white">
+                      ${ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}" ${(o.status || ORDER_STATUSES[0]) === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-stone-200">
+              <h2 class="font-bold text-lg mb-4">Demandes de devis (${leads.length})</h2>
+              ${leads.length === 0 ? '<p class="text-sm text-stone-500">Aucune demande de devis.</p>' : leads.map(l => `
+                <div class="border-b border-stone-100 py-3 text-sm">
+                  <div class="flex justify-between font-bold"><span>${escapeHtml(l.name)} (${escapeHtml(l.wilaya)})</span><span class="text-xs text-stone-400">${escapeHtml(l.date)}</span></div>
+                  <p class="text-xs text-stone-600 mt-1">${escapeHtml(l.message)}</p>
+                  <p class="text-xs font-semibold text-amber-700 mt-1">Tél : ${escapeHtml(l.phone)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+      try {
+        if (state.page === 'home') container.innerHTML = renderHome();
+        else if (state.page === 'catalog') container.innerHTML = renderCatalog();
+        else if (state.page === 'configurator') {
+          container.innerHTML = renderConfigurator();
+          requestAnimationFrame(updateFinishesScrollButtons);
+        }
+        else if (state.page === 'cart') container.innerHTML = renderCart();
+        else if (state.page === 'contact') container.innerHTML = renderContact();
+        else if (state.page === 'tracking') container.innerHTML = renderOrderTracking();
+        else if (state.page === 'admin') container.innerHTML = renderAdmin();
+        else container.innerHTML = renderHome();
+      } catch (err) {
+        console.error('Erreur de rendu :', err);
+        container.innerHTML = `
+          <div class="max-w-2xl mx-auto px-4 py-16 text-center">
+            <p class="font-bold text-red-700 mb-2">Une erreur est survenue lors de l'affichage de la page.</p>
+            <button onclick="state.page='home'; render();" class="bg-stone-900 text-white px-4 py-2 rounded-lg text-sm">Revenir à l'accueil</button>
+          </div>
+        `;
+      }
+      updateCartBadge();
+      syncFloatingContactDock();
+    }
+
+    async function initKbdoorApp() {
+      PRODUCTS = KBDOOR_INTEGRATION.getCatalogModels(DEFAULT_PRODUCTS);
+      const defaultFinish = getDefaultFinishColor();
+      state.selectedProduct = PRODUCTS[0];
+      state.galleryIndex = 0;
+      state.config.color = defaultFinish;
+      state.wizard = createInitialWizard(state.selectedProduct, false);
+      state.wizard.lockedColor = defaultFinish;
+      render();
+
+      const loaded = await KBDOOR_INTEGRATION.loadOptions(state.config);
+      if (loaded) {
+        if (loaded.colors) COLORS = loaded.colors;
+        if (loaded.dimensions) DIMENSIONS = loaded.dimensions;
+        if (loaded.openings) OPENINGS = loaded.openings;
+        if (loaded.handles) HANDLES = loaded.handles;
+        if (loaded.customDimensionRate) CUSTOM_DIMENSION_RATE = loaded.customDimensionRate;
+
+        state.config.color = loaded.defaults.color || getDefaultFinishColor();
+        if (state.wizard) state.wizard.lockedColor = state.config.color;
+        if (!state.config.dimension.isCustom) state.config.dimension = loaded.defaults.dimension;
+        state.config.opening = loaded.defaults.opening;
+        state.config.handle = loaded.defaults.handle;
+
+        if (loaded.defaults.dimension && loaded.defaults.dimension.widthCm && loaded.defaults.dimension.heightCm && !loaded.customDimensionRate) {
+          CUSTOM_DIMENSION_RATE.baseWidthCm = loaded.defaults.dimension.widthCm;
+          CUSTOM_DIMENSION_RATE.baseHeightCm = loaded.defaults.dimension.heightCm;
+        }
+        render();
+      }
+    }
+
+    initKbdoorApp();
+  </script>
+</body>
+</html>

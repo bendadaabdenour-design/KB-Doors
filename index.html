@@ -263,6 +263,34 @@
     </div>
   </aside>
 
+  <!-- LIGHTBOX AGRANDISSEMENT PHOTO CATALOGUE -->
+  <div id="kbdoor-image-lightbox" onclick="if (event.target === this) closeImageLightbox();" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/85 backdrop-blur-sm p-4 sm:p-6">
+    <div class="relative w-full max-w-4xl rounded-2xl bg-white p-4 sm:p-6 shadow-2xl border border-stone-200 fade-in">
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-3 mb-4">
+        <div>
+          <span id="kbdoor-lightbox-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md mb-1"></span>
+          <h3 id="kbdoor-lightbox-title" class="text-lg sm:text-xl font-bold text-stone-900"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeImageLightbox()"
+          aria-label="Fermer l'aperçu agrandi"
+          class="rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-200 px-3 py-1.5 text-sm font-bold text-stone-700 transition"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="bg-stone-100 rounded-xl p-4 sm:p-6 flex items-center justify-center">
+        <img
+          id="kbdoor-lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[70vh] w-auto max-w-full object-contain rounded-lg"
+        />
+      </div>
+    </div>
+  </div>
+
   <!-- CLAVIER NUMÉRIQUE POUR DIMENSIONS PERSONNALISÉES & ÉPAISSEUR DU MUR -->
   <div id="kbdoor-numeric-keypad" class="fixed bottom-4 right-4 z-50 hidden w-72 rounded-2xl border border-stone-300 bg-white p-4 shadow-2xl">
     <div class="mb-3 flex items-center justify-between border-b border-stone-100 pb-2">
@@ -861,6 +889,7 @@
         : null;
       return {
         modelId: product ? product.id : null,
+        primaryDoorKey: defaultKey,
         step: 'needs',
         selectedDoorIds: defaultKey ? [defaultKey] : [],
         selectedVariantIndex: 0,
@@ -961,7 +990,43 @@
       imgEl.replaceWith(fallbackBox);
     }
 
-    function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null) {
+    function openImageLightbox(imgUrl, titleText, badgeText = '') {
+      const modal = document.getElementById('kbdoor-image-lightbox');
+      const img = document.getElementById('kbdoor-lightbox-img');
+      const title = document.getElementById('kbdoor-lightbox-title');
+      const badge = document.getElementById('kbdoor-lightbox-badge');
+      if (!modal || !img || !title) return;
+
+      img.src = imgUrl || '';
+      img.alt = titleText || 'Aperçu agrandi de la porte';
+      title.textContent = titleText || '';
+      if (badge) {
+        if (badgeText) {
+          badge.textContent = badgeText;
+          badge.classList.remove('hidden');
+        } else {
+          badge.textContent = '';
+          badge.classList.add('hidden');
+        }
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImageLightbox() {
+      const modal = document.getElementById('kbdoor-image-lightbox');
+      const img = document.getElementById('kbdoor-lightbox-img');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (img) img.src = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeImageLightbox();
+    });
+
+    function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null, lightboxMeta = null) {
       const effectiveFinish = finishName || getDefaultFinishColor().name;
       const isVitree = Boolean(glazingInfo && glazingInfo.enabled);
       const primarySrc = getActiveModelImage(product, effectiveFinish, galleryIndex, isVitree);
@@ -972,16 +1037,34 @@
 
       const altText = `${product.name} — ${effectiveFinish}${isVitree ? ' (Vitrée)' : ''}`;
       const hasGlazing = Boolean(isVitree && glazingInfo && glazingInfo.option);
+      const isZoomable = Boolean(lightboxMeta && lightboxMeta.enabled);
+      const zoomTitle = lightboxMeta && lightboxMeta.title ? lightboxMeta.title : altText;
+      const zoomBadge = lightboxMeta && lightboxMeta.badge ? lightboxMeta.badge : '';
 
       return `
-        <div class="relative w-full">
+        <div class="relative w-full group/photo">
           <img
             src="${escapeHtml(primarySrc)}"
             alt="${escapeHtml(altText)}"
             data-fallback="${escapeHtml(fallbackSrc)}"
             onerror="handlePhotoError(this, '${escapeJsAttr(imgHeightClass)}')"
-            class="mx-auto ${imgHeightClass} w-full rounded-xl object-contain ${extraImgClass}"
+            ${isZoomable ? `onclick="openImageLightbox('${escapeJsAttr(primarySrc)}', '${escapeJsAttr(zoomTitle)}', '${escapeJsAttr(zoomBadge)}')"` : ''}
+            class="mx-auto ${imgHeightClass} w-full rounded-xl object-contain ${isZoomable ? 'cursor-zoom-in transition-transform duration-200 group-hover/photo:scale-[1.02]' : ''} ${extraImgClass}"
           />
+          ${isZoomable ? `
+            <button
+              type="button"
+              onclick="openImageLightbox('${escapeJsAttr(primarySrc)}', '${escapeJsAttr(zoomTitle)}', '${escapeJsAttr(zoomBadge)}')"
+              aria-label="Agrandir l'image de ${escapeJsAttr(zoomTitle)}"
+              title="Agrandir l'image"
+              class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-stone-900/75 hover:bg-amber-700 text-white text-[11px] font-semibold px-2.5 py-1 shadow backdrop-blur-sm transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15zM10.5 7.5v6m-3-3h6" />
+              </svg>
+              <span>Agrandir</span>
+            </button>
+          ` : ''}
           ${hasGlazing ? `
             <div class="mt-2 inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-semibold ${escapeHtml(glazingInfo.option.badgeClass)}">
               <img
@@ -1092,15 +1175,25 @@
       `;
     }
 
-    function renderProductCard(p, isFeatured = false, isVitree = false, finishName = '') {
+    function renderProductCard(p, isFeatured = false, isVitree = false, finishName = '', allowZoom = false) {
       const showVitree = Boolean(isVitree && roomSupportsGlazing(p.category));
       const activeFinish = finishName || getDefaultFinishColor().name;
       const displayPrice = p.basePrice + (showVitree ? (GLAZING_OPTIONS[0]?.price || 3500) : 0);
+      const cardTitle = `${p.name}${showVitree ? ' (Vitrée)' : ''}`;
+      const cardBadge = `${p.category}${showVitree ? ' • Vitrée' : ''}`;
 
       return `
         <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col h-full">
           <div class="bg-stone-100 p-4">
-            ${renderProductPhoto(p, 'h-64', '', activeFinish, 0, showVitree ? { enabled: true, option: null } : null)}
+            ${renderProductPhoto(
+              p,
+              'h-64',
+              '',
+              activeFinish,
+              0,
+              showVitree ? { enabled: true, option: null } : null,
+              allowZoom ? { enabled: true, title: cardTitle, badge: cardBadge } : null
+            )}
           </div>
           <div class="p-6 flex-1 flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-2">
@@ -1140,9 +1233,9 @@
 
       const catalogCards = [];
       filtered.forEach(p => {
-        catalogCards.push(renderProductCard(p, false, false, defaultFinishName));
+        catalogCards.push(renderProductCard(p, false, false, defaultFinishName, true));
         if (roomSupportsGlazing(p.category)) {
-          catalogCards.push(renderProductCard(p, false, true, defaultFinishName));
+          catalogCards.push(renderProductCard(p, false, true, defaultFinishName, true));
         }
       });
 
@@ -1460,51 +1553,118 @@
         const activeFinish = state.config.color || getDefaultFinishColor();
         const modelEntries = getDoorsForModelAndFinish(state.selectedProduct, activeFinish);
 
-        if (!state.wizard.selectedDoorIds.length && modelEntries.length) {
-          const preferred = modelEntries.find(e =>
-            String(e.door.id) === String(state.selectedProduct.id) &&
-            e.isVitree === Boolean(state.config.glazingEnabled)
-          ) || modelEntries[0];
-          state.wizard.selectedDoorIds = [preferred.selectionKey];
+        const preferredEntry = modelEntries.find(e =>
+          String(e.selectionKey) === String(state.wizard.primaryDoorKey)
+        ) || modelEntries.find(e =>
+          String(e.door.id) === String(state.selectedProduct.id) &&
+          e.isVitree === Boolean(state.config.glazingEnabled)
+        ) || modelEntries[0];
+
+        if (preferredEntry && !state.wizard.primaryDoorKey) {
+          state.wizard.primaryDoorKey = preferredEntry.selectionKey;
         }
+
+        if (!state.wizard.selectedDoorIds.length && preferredEntry) {
+          state.wizard.selectedDoorIds = [preferredEntry.selectionKey];
+        }
+
+        const primaryEntry = preferredEntry || null;
+        const otherEntries = primaryEntry
+          ? modelEntries.filter(e => String(e.selectionKey) !== String(primaryEntry.selectionKey))
+          : modelEntries;
+
+        const renderModelDoorCard = (entry, isPrimary = false) => {
+          const isChecked = state.wizard.selectedDoorIds.some(id => String(id) === String(entry.selectionKey));
+          const fallbackImg = getActiveModelImage(entry.door, activeFinish.name, 0, false);
+          return `
+            <label class="rounded-xl border p-3 transition cursor-pointer flex flex-col justify-between ${
+              isChecked
+                ? 'border-amber-600 bg-amber-50/70 ring-2 ring-amber-600/20'
+                : 'border-stone-200 hover:border-stone-300 bg-white'
+            }">
+              <div>
+                <div class="bg-stone-100 rounded-lg p-2 mb-2.5 relative">
+                  <span class="absolute top-1.5 left-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                    entry.isVitree ? 'bg-sky-700 text-white' : 'bg-stone-800 text-white'
+                  }">
+                    ${entry.isVitree ? 'Vitrée' : 'Non vitrée'}
+                  </span>
+                  ${isPrimary ? `
+                    <span class="absolute top-1.5 right-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-600 text-white shadow-sm">
+                      Sélectionnée
+                    </span>
+                  ` : ''}
+                  <img
+                    src="${escapeHtml(entry.imageUrl)}"
+                    alt="${escapeHtml(entry.title)} — ${escapeHtml(activeFinish.name)}"
+                    data-fallback="${escapeHtml(fallbackImg !== entry.imageUrl ? fallbackImg : (entry.door.fallbackPhotoUrl || './image/porte.jpg'))}"
+                    onerror="handlePhotoError(this, 'h-36 sm:h-40')"
+                    class="h-36 sm:h-40 w-full object-contain rounded"
+                  />
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold uppercase text-amber-700 block truncate">${escapeHtml(entry.badge)}</span>
+                    <h3 class="font-bold text-stone-900 text-xs sm:text-sm leading-snug mt-0.5">${escapeHtml(entry.title)}</h3>
+                  </div>
+                  <input
+                    type="checkbox"
+                    ${isChecked ? 'checked' : ''}
+                    onchange="toggleConfiguratorDoor('${escapeJsAttr(entry.selectionKey)}')"
+                    class="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-stone-100 flex items-center justify-between text-xs">
+                <span class="flex items-center gap-1.5 text-stone-600 truncate">
+                  <span class="w-2.5 h-2.5 rounded-full border border-stone-300 shrink-0 inline-block" style="background-color:${escapeHtml(activeFinish.hex)}"></span>
+                  <strong class="truncate">${escapeHtml(activeFinish.name)}</strong>
+                </span>
+                <span class="font-bold text-stone-900 shrink-0">${formatDA(entry.price)}</span>
+              </div>
+            </label>
+          `;
+        };
 
         const modelTitle = getModelSignature(state.selectedProduct).toUpperCase() || state.selectedProduct.name;
         const selectedCount = state.wizard.selectedDoorIds.length;
 
         return `
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-28 fade-in">
-            <div class="mb-5">
-              <button onclick="navigate('catalog')" class="text-sm text-amber-700 font-medium hover:underline mb-1">&lt;- Retour au catalogue</button>
-              <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">
-                Toutes les portes du modèle : <span class="text-amber-700">${escapeHtml(modelTitle)}</span>
-              </h1>
-              <p class="text-stone-600 text-sm mt-1">
-                Finition sélectionnée : <strong>${escapeHtml(activeFinish.name)}</strong>${activeFinish.default ? ' (Finition de base)' : ''} — Changez la finition ci-dessous pour actualiser automatiquement les aperçus vitrés et non vitrés.
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 fade-in">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <button onclick="navigate('catalog')" class="text-xs sm:text-sm text-amber-700 font-medium hover:underline">&lt;- Retour au catalogue</button>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-900 leading-tight">
+                  Toutes les portes du modèle : <span class="text-amber-700">${escapeHtml(modelTitle)}</span>
+                </h1>
+              </div>
+              <p class="text-stone-600 text-xs sm:text-sm">
+                Finition : <strong>${escapeHtml(activeFinish.name)}</strong> • <span class="text-amber-700 font-semibold">${modelEntries.length} porte(s) disponible(s)</span>
               </p>
             </div>
 
-            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-8">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm space-y-5">
+              <!-- 1. Finition compacte sur une ligne -->
               <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">
-                    1. Choisir la finition (actualise les images des portes)
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <h2 class="text-xs font-bold uppercase tracking-wide text-stone-700">
+                    1. Choisir la finition (actualise les aperçus)
                   </h2>
-                  <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
+                  <span class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
                     Actuelle : ${escapeHtml(activeFinish.name)} ${activeFinish.price === 0 ? '(Incluse)' : '(+' + formatDA(activeFinish.price) + ')'}
                   </span>
                 </div>
 
-                <!-- Rangée de finitions sur une ligne avec flèches gauche et droite stylisées -->
-                <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-2">
                   <button
                     id="kbdoor-finishes-prev"
                     type="button"
                     onclick="scrollFinishesTrack(-1)"
                     aria-label="Défiler les finitions vers la gauche"
                     title="Défiler à gauche"
-                    class="group shrink-0 h-11 w-11 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200"
+                    class="group shrink-0 h-9 w-9 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-sm flex items-center justify-center transition-all duration-200"
                   >
-                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
@@ -1512,7 +1672,7 @@
                   <div
                     id="kbdoor-finishes-track"
                     onscroll="updateFinishesScrollButtons()"
-                    class="finishes-scroll-track flex-1 flex flex-nowrap gap-3 overflow-x-auto py-1 px-0.5 snap-x snap-mandatory"
+                    class="finishes-scroll-track flex-1 flex flex-nowrap gap-2.5 overflow-x-auto py-0.5 px-0.5 snap-x snap-mandatory"
                   >
                     ${COLORS.map((c, idx) => {
                       const isSelected = activeFinish.name === c.name;
@@ -1523,19 +1683,19 @@
                         <button
                           type="button"
                           onclick="selectModelFinish(${idx})"
-                          class="snap-start shrink-0 w-40 flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition ${
+                          class="snap-start shrink-0 w-44 flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left transition ${
                             isSelected
                               ? 'border-amber-600 bg-amber-50 ring-2 ring-amber-600/20'
                               : 'border-stone-200 hover:border-stone-300 bg-white'
                           }"
                         >
-                          <div class="flex items-center justify-between w-full">
-                            <span class="w-8 h-8 rounded-lg border border-stone-300 shrink-0" style="${swatchStyle}"></span>
-                            ${c.default ? '<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-stone-200 text-stone-700">Base</span>' : ''}
-                          </div>
-                          <div class="w-full">
-                            <span class="text-xs font-bold block text-stone-900 truncate">${escapeHtml(c.name)}</span>
-                            <span class="text-[11px] text-stone-500">${c.price === 0 ? 'Inclus' : '+' + formatDA(c.price)}</span>
+                          <span class="w-7 h-7 rounded-lg border border-stone-300 shrink-0" style="${swatchStyle}"></span>
+                          <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1">
+                              <span class="text-xs font-bold text-stone-900 truncate">${escapeHtml(c.name)}</span>
+                              ${c.default ? '<span class="text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-stone-200 text-stone-700 shrink-0">Base</span>' : ''}
+                            </div>
+                            <span class="text-[11px] text-stone-500 block">${c.price === 0 ? 'Inclus' : '+' + formatDA(c.price)}</span>
                           </div>
                         </button>
                       `;
@@ -1548,72 +1708,48 @@
                     onclick="scrollFinishesTrack(1)"
                     aria-label="Défiler les finitions vers la droite"
                     title="Défiler à droite"
-                    class="group shrink-0 h-11 w-11 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-200"
+                    class="group shrink-0 h-9 w-9 rounded-full border border-stone-200 bg-white/95 hover:bg-amber-600 hover:border-amber-600 hover:text-white active:scale-95 text-stone-700 shadow-sm flex items-center justify-center transition-all duration-200"
                   >
-                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
                 </div>
               </div>
 
-              <div class="pt-6 border-t border-stone-200">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <h2 class="text-sm font-bold uppercase tracking-wide text-stone-700">
-                    2. Portes disponibles pour ce modèle (Non vitrées &amp; Vitrées)
-                  </h2>
-                  <span class="text-xs text-stone-500">${modelEntries.length} configuration(s) affichée(s) en ${escapeHtml(activeFinish.name)}</span>
-                </div>
+              <!-- 2 & 3 côte à côte sur grand écran pour voir immédiatement la porte sélectionnée ET toutes les autres portes du modèle -->
+              <div class="pt-4 border-t border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                ${primaryEntry ? `
+                  <div class="${otherEntries.length ? 'lg:col-span-4' : 'lg:col-span-12'}">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                      <h2 class="text-xs font-bold uppercase tracking-wide text-stone-700">
+                        2. Porte sélectionnée (catalogue)
+                      </h2>
+                      <span class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                        Choisie
+                      </span>
+                    </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  ${modelEntries.map(entry => {
-                    const isChecked = state.wizard.selectedDoorIds.some(id => String(id) === String(entry.selectionKey));
-                    const fallbackImg = getActiveModelImage(entry.door, activeFinish.name, 0, false);
-                    return `
-                      <label class="rounded-2xl border p-4 transition cursor-pointer flex flex-col justify-between ${
-                        isChecked
-                          ? 'border-amber-600 bg-amber-50/70 ring-2 ring-amber-600/20'
-                          : 'border-stone-200 hover:border-stone-300 bg-white'
-                      }">
-                        <div>
-                          <div class="bg-stone-100 rounded-xl p-3 mb-3 relative">
-                            <span class="absolute top-2 left-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${
-                              entry.isVitree ? 'bg-sky-700 text-white' : 'bg-stone-800 text-white'
-                            }">
-                              ${entry.isVitree ? 'Vitrée' : 'Non vitrée'}
-                            </span>
-                            <img
-                              src="${escapeHtml(entry.imageUrl)}"
-                              alt="${escapeHtml(entry.title)} — ${escapeHtml(activeFinish.name)}"
-                              data-fallback="${escapeHtml(fallbackImg !== entry.imageUrl ? fallbackImg : (entry.door.fallbackPhotoUrl || './image/porte.jpg'))}"
-                              onerror="handlePhotoError(this, 'h-56')"
-                              class="h-56 w-full object-contain rounded-lg"
-                            />
-                          </div>
-                          <div class="flex items-start justify-between gap-2">
-                            <div>
-                              <span class="text-[11px] font-bold uppercase text-amber-700">${escapeHtml(entry.badge)}</span>
-                              <h3 class="font-bold text-stone-900 text-sm mt-0.5">${escapeHtml(entry.title)}</h3>
-                            </div>
-                            <input
-                              type="checkbox"
-                              ${isChecked ? 'checked' : ''}
-                              onchange="toggleConfiguratorDoor('${escapeJsAttr(entry.selectionKey)}')"
-                              class="mt-1 h-4 w-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                            />
-                          </div>
-                        </div>
-                        <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between text-xs">
-                          <span class="flex items-center gap-1.5 text-stone-600">
-                            <span class="w-3 h-3 rounded-full border border-stone-300 inline-block" style="background-color:${escapeHtml(activeFinish.hex)}"></span>
-                            <strong>${escapeHtml(activeFinish.name)}</strong>
-                          </span>
-                          <span class="font-bold text-stone-900">${formatDA(entry.price)}</span>
-                        </div>
-                      </label>
-                    `;
-                  }).join('')}
-                </div>
+                    <div class="grid grid-cols-1 ${otherEntries.length ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-4">
+                      ${renderModelDoorCard(primaryEntry, true)}
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${otherEntries.length ? `
+                  <div class="${primaryEntry ? 'lg:col-span-8 lg:border-l lg:border-stone-200 lg:pl-5' : 'lg:col-span-12'}">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                      <h2 class="text-xs font-bold uppercase tracking-wide text-stone-700">
+                        3. Autres portes du même modèle (Non vitrées &amp; Vitrées)
+                      </h2>
+                      <span class="text-[11px] font-medium text-stone-500">${otherEntries.length} autre(s) déclinaison(s)</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                      ${otherEntries.map(entry => renderModelDoorCard(entry, false)).join('')}
+                    </div>
+                  </div>
+                ` : ''}
               </div>
             </div>
 
