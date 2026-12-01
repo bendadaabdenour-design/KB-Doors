@@ -44,7 +44,25 @@
       display: none;
     }
 
-    /* Barre des contacts flottante inspirée de la capture */
+    /* Styles modernes pour la navigation */
+    .nav-pill {
+      position: relative;
+      padding: 0.6rem 1.05rem;
+      border-radius: 0.75rem;
+      transition: all 0.22s ease;
+    }
+    .nav-pill:hover {
+      background-color: rgba(217, 119, 6, 0.08);
+      color: #b45309;
+    }
+    .nav-pill.is-active {
+      background-color: #fffbeb;
+      color: #b45309;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.25);
+    }
+
+    /* Barre des contacts flottante */
     .kbdoor-floating-dock {
       position: fixed;
       right: 1rem;
@@ -142,52 +160,55 @@
 </head>
 <body class="bg-stone-50 text-stone-800 font-sans antialiased">
 
-  <!-- NAVIGATION -->
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
-        <img
-          src="./logo.jpg"
-          alt="Logo KBDOOR Doors Algérie"
-          onerror="this.style.display='none'; document.getElementById('kbdoor-logo-fallback').classList.remove('hidden');"
-          class="h-10 w-10 rounded-full object-contain logo-spin"
-        />
-        <div id="kbdoor-logo-fallback" class="hidden w-9 h-9 rounded-full bg-amber-700 text-white flex items-center justify-center font-bold text-lg logo-spin">KB</div>
+  <!-- NAVIGATION MODERNISÉE & AGRANDIE -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-200/80 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between gap-4">
+      <!-- Logo agrandi & modernisé -->
+      <div class="flex items-center gap-4 cursor-pointer group" onclick="navigate('home')">
+        <div class="relative p-1 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-stone-900 shadow-lg group-hover:scale-105 transition-transform duration-300">
+          <img
+            src="./logo.jpg"
+            alt="Logo KBDOOR Doors Algérie"
+            onerror="this.style.display='none'; document.getElementById('kbdoor-logo-fallback').classList.remove('hidden');"
+            class="h-14 w-14 sm:h-16 sm:w-16 rounded-full object-contain bg-white logo-spin"
+          />
+          <div id="kbdoor-logo-fallback" class="hidden h-14 w-14 sm:h-16 sm:w-16 rounded-full bg-amber-700 text-white flex items-center justify-center font-extrabold text-2xl logo-spin">KB</div>
+        </div>
         <div>
-          <span class="font-bold text-lg tracking-tight text-stone-900">KBDOOR</span>
-          <span class="text-xs block text-amber-700 font-semibold -mt-1">DOORS ALGÉRIE</span>
+          <span class="font-black text-2xl sm:text-3xl tracking-tight text-stone-900 block leading-none group-hover:text-amber-700 transition-colors">KBDOOR</span>
+          <span class="text-xs sm:text-sm block text-amber-700 font-bold tracking-[0.18em] mt-1">DOORS ALGÉRIE</span>
         </div>
       </div>
 
-      <!-- Menu Desktop -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
-        <button onclick="navigate('home')" class="nav-link hover:text-amber-700 transition" data-page="home">Accueil</button>
-        <button onclick="navigate('catalog')" class="nav-link hover:text-amber-700 transition" data-page="catalog">Catalogue</button>
-        <button onclick="navigate('contact')" class="nav-link hover:text-amber-700 transition" data-page="contact">Contact &amp; Devis</button>
-        <button onclick="navigate('tracking')" class="nav-link hover:text-amber-700 transition" data-page="tracking">Suivre ma commande</button>
+      <!-- Menu Desktop agrandi -->
+      <nav class="hidden lg:flex items-center gap-2 text-base font-semibold text-stone-700">
+        <button onclick="navigate('home')" class="nav-link nav-pill" data-page="home">Accueil</button>
+        <button onclick="navigate('catalog')" class="nav-link nav-pill" data-page="catalog">Catalogue</button>
+        <button onclick="navigate('contact')" class="nav-link nav-pill" data-page="contact">Contact &amp; Devis</button>
+        <button onclick="navigate('tracking')" class="nav-link nav-pill" data-page="tracking">Suivre ma commande</button>
       </nav>
 
       <div class="flex items-center gap-3">
-        <button onclick="navigate('cart')" class="relative inline-flex items-center gap-2 bg-stone-900 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <button onclick="navigate('cart')" class="relative inline-flex items-center gap-2.5 bg-stone-900 hover:bg-amber-600 text-white px-5 py-3 rounded-xl text-base font-semibold shadow-md hover:shadow-lg transition-all duration-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
           <span>Panier</span>
-          <span id="cart-badge" class="bg-amber-500 text-stone-950 text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+          <span id="cart-badge" class="bg-amber-400 text-stone-950 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
         </button>
 
         <!-- Bouton Mobile -->
-        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg border border-stone-200 text-stone-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="lg:hidden p-3 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
 
     <!-- Menu Mobile -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-stone-200 px-4 py-3 space-y-2">
-      <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Accueil</button>
-      <button onclick="navigate('catalog'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Catalogue des produits</button>
-      <button onclick="navigate('configurator'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Configurateur de porte</button>
-      <button onclick="navigate('contact'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Contact &amp; Devis</button>
-      <button onclick="navigate('tracking'); toggleMobileMenu()" class="block w-full text-left py-2 font-medium text-stone-700">Suivre ma commande</button>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-stone-200 px-5 py-4 space-y-2 shadow-lg">
+      <button onclick="navigate('home'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-700 transition">Accueil</button>
+      <button onclick="navigate('catalog'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-700 transition">Catalogue des produits</button>
+      <button onclick="navigate('configurator'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-700 transition">Configurateur de porte</button>
+      <button onclick="navigate('contact'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-700 transition">Contact &amp; Devis</button>
+      <button onclick="navigate('tracking'); toggleMobileMenu()" class="block w-full text-left py-2.5 px-3 rounded-xl text-base font-semibold text-stone-800 hover:bg-amber-50 hover:text-amber-700 transition">Suivre ma commande</button>
     </div>
   </header>
 
@@ -291,7 +312,7 @@
     </div>
   </div>
 
-  <!-- CLAVIER NUMÉRIQUE CENTRÉ POUR DIMENSIONS PERSONNALISÉES & ÉPAISSEUR DU MUR -->
+  <!-- CLAVIER NUMÉRIQUE CENTRÉ -->
   <div id="kbdoor-numeric-keypad" onclick="if (event.target === this) closeNumericKeypad();" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/45 backdrop-blur-[2px] p-4">
     <div class="w-72 rounded-2xl border border-stone-300 bg-white p-4 shadow-2xl fade-in">
       <div class="mb-2 flex items-center justify-between border-b border-stone-100 pb-2">
@@ -364,6 +385,92 @@
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
     const WHATSAPP_NUMBER = "33669091152";
+
+    /* Images du diaporama de la bannière d'accueil */
+    const HERO_SLIDES = [
+      {
+        src: "./images/maison.webp",
+        altSrc: "./image/maison.webp",
+        caption: "Intégration architecturale — Portes & menuiseries WPC KBDOOR",
+        tag: "Architecture"
+      },
+      {
+        src: "./images/1.jpg",
+        altSrc: "./image/1.jpg",
+        caption: "Porte WPC Blanche Contemporaine — Finition épurée & poignées noir mat",
+        tag: "Intérieur Moderne"
+      },
+      {
+        src: "./images/2.jpg",
+        altSrc: "./image/2.jpg",
+        caption: "Portes WPC Chêne Naturel — Version battante & coulissante assortie",
+        tag: "Bois Naturel"
+      },
+      {
+        src: "./images/3.webp",
+        altSrc: "./image/3.webp",
+        caption: "Porte WPC Design à inserts — Résistance et élégance au quotidien",
+        tag: "Collection Design"
+      },
+      {
+        src: "./images/banner.webp",
+        altSrc: "./image/banner.webp",
+        caption: "Unité de production KBDOOR à Birtouta, Alger — Fabrication 100% locale",
+        tag: "Notre Usine"
+      }
+    ];
+
+    let heroSlideIndex = 0;
+    let heroCarouselTimer = null;
+
+    function stopHeroCarousel() {
+      if (heroCarouselTimer) {
+        clearInterval(heroCarouselTimer);
+        heroCarouselTimer = null;
+      }
+    }
+
+    function startHeroCarousel() {
+      stopHeroCarousel();
+      heroCarouselTimer = setInterval(() => {
+        if (state.page === 'home') {
+          goToHeroSlide(heroSlideIndex + 1, false);
+        }
+      }, 4200);
+    }
+
+    function goToHeroSlide(index, resetTimer = true) {
+      const total = HERO_SLIDES.length;
+      heroSlideIndex = ((index % total) + total) % total;
+
+      const track = document.getElementById('hero-carousel-track');
+      const captionEl = document.getElementById('hero-carousel-caption');
+      const tagEl = document.getElementById('hero-carousel-tag');
+      const dots = document.querySelectorAll('[data-hero-dot]');
+
+      if (track) {
+        track.style.transform = `translateX(-${heroSlideIndex * 100}%)`;
+      }
+      if (captionEl && HERO_SLIDES[heroSlideIndex]) {
+        captionEl.textContent = HERO_SLIDES[heroSlideIndex].caption;
+      }
+      if (tagEl && HERO_SLIDES[heroSlideIndex]) {
+        tagEl.textContent = HERO_SLIDES[heroSlideIndex].tag;
+      }
+      dots.forEach((dot, idx) => {
+        if (idx === heroSlideIndex) {
+          dot.classList.remove('w-2.5', 'bg-white/40');
+          dot.classList.add('w-7', 'bg-amber-500');
+        } else {
+          dot.classList.remove('w-7', 'bg-amber-500');
+          dot.classList.add('w-2.5', 'bg-white/40');
+        }
+      });
+
+      if (resetTimer) {
+        startHeroCarousel();
+      }
+    }
 
     const ORDER_STATUSES = [
       "Commande reçue - en attente de confirmation",
@@ -945,6 +1052,13 @@
       badge.textContent = count;
     }
 
+    function updateActiveNavLinks() {
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const isCurrent = btn.dataset.page === state.page;
+        btn.classList.toggle('is-active', isCurrent);
+      });
+    }
+
     function saveCart() {
       localStorage.setItem('dz_wpc_cart', JSON.stringify(state.cart));
       updateCartBadge();
@@ -1043,6 +1157,9 @@
       if (document.hidden) {
         closeNumericKeypad();
         closeImageLightbox();
+        stopHeroCarousel();
+      } else if (state.page === 'home') {
+        startHeroCarousel();
       }
     });
 
@@ -1053,10 +1170,12 @@
     window.addEventListener('pagehide', () => {
       closeNumericKeypad();
       closeImageLightbox();
+      stopHeroCarousel();
     });
 
     window.addEventListener('beforeunload', () => {
       closeNumericKeypad();
+      stopHeroCarousel();
     });
 
     function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null, lightboxMeta = null) {
@@ -1116,11 +1235,13 @@
 
     function renderHome() {
       const defaultFinishName = getDefaultFinishColor().name;
+      const activeSlide = HERO_SLIDES[heroSlideIndex] || HERO_SLIDES[0];
+
       return `
         <div class="fade-in">
-          <section class="bg-stone-900 text-white py-16 md:py-24">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
+          <section class="bg-stone-900 text-white py-14 md:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div class="lg:col-span-5">
                 <span class="inline-block bg-amber-600/20 text-amber-400 border border-amber-500/30 text-xs font-semibold px-3 py-1 rounded-full mb-4">
                   FABRICATION 100% ALGÉRIENNE - BIRTOUTA, ALGER
                 </span>
@@ -1134,22 +1255,85 @@
                   <button onclick="navigate('catalog')" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-6 py-3.5 rounded-xl transition shadow-lg">
                     Explorer le catalogue
                   </button>
+                  <button onclick="navigate('contact')" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white font-semibold px-6 py-3.5 rounded-xl transition">
+                    Demander un devis
+                  </button>
                 </div>
               </div>
-              <div class="bg-stone-800/70 border border-stone-700 rounded-2xl p-4 sm:p-5 text-center">
-                <div class="rounded-xl overflow-hidden bg-stone-900">
-                  <img
-                    src="./images/maison.webp"
-                    data-alt-src="./image/maison.webp"
-                    alt="Maison contemporaine équipée de menuiseries et portes"
-                    onerror="if (this.dataset.altSrc && this.src.indexOf(this.dataset.altSrc.slice(1)) === -1) { this.src = this.dataset.altSrc; this.dataset.altSrc = ''; } else { this.style.display='none'; document.getElementById('hero-maison-fallback').classList.remove('hidden'); }"
-                    class="w-full h-96 object-cover"
-                  />
-                  <div id="hero-maison-fallback" class="hidden flex h-96 w-full items-center justify-center bg-stone-800 text-xs text-stone-400">
-                    Photo indisponible
+
+              <!-- CARROUSEL D'IMAGES DÉFILANTES DANS LA BANNIÈRE -->
+              <div
+                class="lg:col-span-7 bg-stone-800/75 border border-stone-700/80 rounded-2xl p-3 sm:p-4 shadow-2xl"
+                onmouseenter="stopHeroCarousel()"
+                onmouseleave="startHeroCarousel()"
+              >
+                <div class="relative rounded-xl overflow-hidden bg-stone-950">
+                  <span
+                    id="hero-carousel-tag"
+                    class="absolute top-3 left-3 z-20 rounded-full bg-stone-950/75 backdrop-blur-md border border-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-400"
+                  >
+                    ${escapeHtml(activeSlide.tag)}
+                  </span>
+
+                  <div
+                    id="hero-carousel-track"
+                    class="flex transition-transform duration-700 ease-out"
+                    style="transform: translateX(-${heroSlideIndex * 100}%);"
+                  >
+                    ${HERO_SLIDES.map((slide, idx) => `
+                      <div class="w-full shrink-0">
+                        <img
+                          src="${escapeHtml(slide.src)}"
+                          data-alt-src="${escapeHtml(slide.altSrc)}"
+                          alt="${escapeHtml(slide.caption)}"
+                          onerror="if (this.dataset.altSrc && this.src.indexOf(this.dataset.altSrc.slice(1)) === -1) { this.src = this.dataset.altSrc; this.dataset.altSrc = ''; } else { handlePhotoError(this, 'h-80 sm:h-[26rem]'); }"
+                          class="w-full h-80 sm:h-[26rem] object-cover"
+                        />
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- Flèche Précédent -->
+                  <button
+                    type="button"
+                    onclick="goToHeroSlide(heroSlideIndex - 1)"
+                    aria-label="Image précédente"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-stone-950/65 hover:bg-amber-600 text-white border border-white/20 backdrop-blur-sm flex items-center justify-center transition shadow-lg"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+
+                  <!-- Flèche Suivant -->
+                  <button
+                    type="button"
+                    onclick="goToHeroSlide(heroSlideIndex + 1)"
+                    aria-label="Image suivante"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-stone-950/65 hover:bg-amber-600 text-white border border-white/20 backdrop-blur-sm flex items-center justify-center transition shadow-lg"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+
+                  <!-- Indicateurs de diapositives -->
+                  <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-stone-950/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15">
+                    ${HERO_SLIDES.map((_, idx) => `
+                      <button
+                        type="button"
+                        data-hero-dot="${idx}"
+                        onclick="goToHeroSlide(${idx})"
+                        aria-label="Afficher la diapositive ${idx + 1}"
+                        class="h-2.5 rounded-full transition-all duration-300 ${idx === heroSlideIndex ? 'w-7 bg-amber-500' : 'w-2.5 bg-white/40 hover:bg-white/75'}"
+                      ></button>
+                    `).join('')}
                   </div>
                 </div>
-                <p class="text-xs text-stone-400 mt-3">Intégration architecturale — Portes &amp; menuiseries WPC KBDOOR</p>
+
+                <p id="hero-carousel-caption" class="text-xs sm:text-sm text-stone-300 text-center mt-3 font-medium">
+                  ${escapeHtml(activeSlide.caption)}
+                </p>
               </div>
             </div>
           </section>
@@ -1712,7 +1896,6 @@
             </div>
 
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm space-y-5">
-              <!-- 1. Finition compacte sur une ligne -->
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                   <h2 class="text-xs font-bold uppercase tracking-wide text-stone-700">
@@ -1785,7 +1968,6 @@
                 </div>
               </div>
 
-              <!-- 2 & 3 côte à côte sur grand écran pour voir immédiatement la porte sélectionnée ET toutes les autres portes du modèle -->
               <div class="pt-4 border-t border-stone-200 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 ${primaryEntry ? `
                   <div class="${otherEntries.length ? 'lg:col-span-4' : 'lg:col-span-12'}">
@@ -1821,7 +2003,6 @@
               </div>
             </div>
 
-            <!-- Un seul bouton flottant à droite -->
             <button
               type="button"
               onclick="confirmConfiguratorDoors()"
@@ -1887,7 +2068,7 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm lg:sticky lg:top-24 text-center">
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm lg:sticky lg:top-28 text-center">
               <div id="kbdoor-door-preview-box" class="bg-stone-100 rounded-xl p-4 mb-4">
                 <div class="relative w-full">
                   <img
@@ -1924,7 +2105,6 @@
             </div>
 
             <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-stone-200 shadow-sm space-y-6">
-              <!-- ÉPAISSEUR DU MUR -->
               <div>
                 <label for="kbdoor-wall-thickness" class="block text-sm font-bold text-stone-900 mb-1.5">
                   Épaisseur du mur (cm)
@@ -2675,8 +2855,12 @@
     function render() {
       const container = document.getElementById('app-content');
       if (!container) return;
+      stopHeroCarousel();
       try {
-        if (state.page === 'home') container.innerHTML = renderHome();
+        if (state.page === 'home') {
+          container.innerHTML = renderHome();
+          startHeroCarousel();
+        }
         else if (state.page === 'catalog') container.innerHTML = renderCatalog();
         else if (state.page === 'configurator') {
           container.innerHTML = renderConfigurator();
@@ -2686,7 +2870,10 @@
         else if (state.page === 'contact') container.innerHTML = renderContact();
         else if (state.page === 'tracking') container.innerHTML = renderOrderTracking();
         else if (state.page === 'admin') container.innerHTML = renderAdmin();
-        else container.innerHTML = renderHome();
+        else {
+          container.innerHTML = renderHome();
+          startHeroCarousel();
+        }
       } catch (err) {
         console.error('Erreur de rendu :', err);
         container.innerHTML = `
@@ -2697,6 +2884,7 @@
         `;
       }
       updateCartBadge();
+      updateActiveNavLinks();
       syncFloatingContactDock();
     }
 
