@@ -1140,6 +1140,7 @@
     function navigate(page, productId = null, trackingId = null, trackingPhone = null) {
       closeNumericKeypad();
       closeImageLightbox();
+      if (page === 'catalog') state.filter = 'Chambre';
       state.page = page;
       if (productId != null) {
         const found = PRODUCTS.find(p => String(p.id) === String(productId));
