@@ -767,6 +767,16 @@
       return motif ? motif.label : '';
     }
 
+    function formatModelDisplayName(rawName, modelNumber) {
+      const name = String(rawName || '');
+      const numberMatch = name.match(/\bM([1-9]\d*)\b/i);
+      const resolvedNumber = modelNumber || (numberMatch && numberMatch[1]);
+      if (!resolvedNumber) return name.replace(/^Porte\s+WPC\s*/i, '').trim();
+
+      const priceSuffix = name.match(/\s*(\([^()]*\))\s*$/);
+      return `KBDOOR${resolvedNumber}${priceSuffix ? ` ${priceSuffix[1]}` : ''}`;
+    }
+
     const KBDOOR_INTEGRATION = {
       optionsUrl: './configurateur-options.json',
 
@@ -775,19 +785,26 @@
           ? window.KBDOOR_CATALOGUE.models
           : [];
         if (!raw.length) {
-          return fallbackModels.map((m, idx) => ({
-            ...m,
-            gallery: normalizeModelGallery(m, m.fallbackPhotoUrl || `./image/porte-${idx + 1}.jpg`),
-            finitionsMap: normalizeFinishMap(m.finitions),
-            finitionsVitreesMap: normalizeFinishMap(m.finitionsVitrees)
-          }));
+          return fallbackModels.map((m, idx) => {
+            const modelNumber = String(m.modelCode || '').match(/^M([1-9]\d*)$/i);
+            return {
+              ...m,
+              name: formatModelDisplayName(m.name, modelNumber ? modelNumber[1] : ''),
+              gallery: normalizeModelGallery(m, m.fallbackPhotoUrl || `./image/porte-${idx + 1}.jpg`),
+              finitionsMap: normalizeFinishMap(m.finitions),
+              finitionsVitreesMap: normalizeFinishMap(m.finitionsVitrees)
+            };
+          });
         }
 
         return raw.map((m, index) => {
           const fallback = fallbackModels[index] || {};
           const basePrice = Number(m.basePriceDA ?? m.basePrice ?? 0);
           const category = m.category || 'Moderne';
-          const name = m.value || m.name || `Modèle ${index + 1}`;
+          const modelNumber = String(m.id || '').match(/-m([1-9]\d*)$/i);
+          const rawName = m.value || m.name || `Modèle ${index + 1}`;
+          const name = formatModelDisplayName(rawName, modelNumber ? modelNumber[1] : '');
+          const rawLabel = m.label || `${rawName} (${formatDA(basePrice)})`;
           const finitions = m.finitions || m.variants || m.imagesByFinish || fallback.finitions || {};
           const finitionsVitrees = m.finitionsVitrees || m.vitreeFinitions || fallback.finitionsVitrees || {};
           const primaryImage = m.imageUrl
@@ -800,7 +817,7 @@
             id: m.id ?? `model-${index + 1}`,
             modelCode: m.modelCode || m.modele || m.series || '',
             name,
-            selectLabel: m.label || `${name} (${formatDA(basePrice)})`,
+            selectLabel: formatModelDisplayName(rawLabel, modelNumber ? modelNumber[1] : ''),
             category,
             basePrice,
             keywords: Array.isArray(m.keywords) ? m.keywords : [],
