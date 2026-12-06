@@ -7,48 +7,48 @@
   "colors": [
     {
       "name": "Chêne Naturel",
-      "hex": "#b48352",
+      "hex": "#c89666",
       "textureUrl": "./images/finitions/chene-naturel.jpg",
       "patternMode": "cover",
       "priceDA": 0,
       "default": true
     },
     {
-      "name": "Noyer Foncé",
-      "hex": "#4a2e1b",
-      "textureUrl": "./images/finitions/noyer-fonce.jpg",
-      "patternMode": "cover",
-      "priceDA": 1500,
-      "default": false
-    },
-    {
-      "name": "Blanc Satiné",
-      "hex": "#f5f5f4",
-      "textureUrl": "./images/finitions/Blanc-satiné.jpg",
+      "name": "Chêne Sable",
+      "hex": "#b7a189",
+      "textureUrl": "./images/finitions/Chêne-Sable.jpg",
       "patternMode": "cover",
       "priceDA": 1000,
       "default": false
     },
     {
-      "name": "Gris Anthracite",
-      "hex": "#374151",
-      "textureUrl": "./images/finitions/gris-anthracite.jpg",
+      "name": "Blanc Ivoire",
+      "hex": "#d8d5d0",
+      "textureUrl": "./images/finitions/Blanc-Ivoire.jpg",
       "patternMode": "cover",
-      "priceDA": 2000,
+      "priceDA": 1000,
       "default": false
     },
     {
-      "name": "Teck Doré",
-      "hex": "#a16207",
-      "textureUrl": "./images/finitions/teck-dore.jpg",
+      "name": "Chêne Foncé",
+      "hex": "#855832",
+      "textureUrl": "./images/finitions/chene-fonce.jpg",
       "patternMode": "cover",
       "priceDA": 1500,
       "default": false
     },
     {
-      "name": "Wengé Noir",
-      "hex": "#291d18",
-      "textureUrl": "./images/finitions/wenge-noir.jpg",
+      "name": "Gris Graphite",
+      "hex": "#3b3c3e",
+      "textureUrl": "./images/finitions/Gris-Graphite.jpg",
+      "patternMode": "cover",
+      "priceDA": 2000,
+      "default": false
+    },
+    {
+      "name": "Noyer Chevron",
+      "hex": "#6a4c3b",
+      "textureUrl": "./images/finitions/Noyer-Chevron.jpg",
       "patternMode": "cover",
       "priceDA": 2500,
       "default": false

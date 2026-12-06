@@ -43,6 +43,10 @@
     .finishes-scroll-track::-webkit-scrollbar {
       display: none;
     }
+    .cart-item-details > summary { list-style: none; }
+    .cart-item-details > summary::-webkit-details-marker { display: none; }
+    .cart-item-chevron { transition: transform 0.18s ease; }
+    .cart-item-details[open] .cart-item-chevron { transform: rotate(180deg); }
 
     /* Styles modernes pour la navigation */
     .nav-pill {
@@ -556,6 +560,8 @@
 
     let COLORS = [
       { name: "Chêne Naturel", hex: "#b48352", textureUrl: "./images/finitions/chene-naturel.jpg", patternMode: "cover", price: 0, default: true },
+      { name: "Blanc Ivoire", hex: "#d8d5d0", textureUrl: "./images/finitions/Blanc-Ivoire.jpg", patternMode: "cover", price: 1000, default: false },
+      { name: "Gris Graphite", hex: "#3b3c3e", textureUrl: "./images/finitions/Gris-Graphite.jpg", patternMode: "cover", price: 2000, default: false },
       { name: "Noyer Foncé", hex: "#4a2e1b", textureUrl: "./images/finitions/noyer-fonce.jpg", patternMode: "cover", price: 1500, default: false },
       { name: "Blanc Satiné", hex: "#f5f5f4", textureUrl: "./images/finitions/Blanc-satiné.jpg", patternMode: "cover", price: 1000, default: false },
       { name: "Gris Anthracite", hex: "#374151", textureUrl: "./images/finitions/gris-anthracite.jpg", patternMode: "cover", price: 2000, default: false },
@@ -599,7 +605,7 @@
           if (!entry) return;
           const key = String(entry.finish || entry.finition || entry.color || entry.name || '').trim();
           const url = String(entry.imageUrl || entry.url || entry.src || '').trim();
-          if (key && url) map[key.toLowerCase()] = url;
+          if (key && url) map[normalizeFinishKey(key)] = url;
         });
         return map;
       }
@@ -607,12 +613,21 @@
       Object.keys(rawMap).forEach(k => {
         const val = rawMap[k];
         if (typeof val === 'string' && val.trim()) {
-          map[String(k).trim().toLowerCase()] = val.trim();
+          map[normalizeFinishKey(k)] = val.trim();
         } else if (val && typeof val === 'object' && val.imageUrl) {
-          map[String(k).trim().toLowerCase()] = String(val.imageUrl).trim();
+          map[normalizeFinishKey(k)] = String(val.imageUrl).trim();
         }
       });
       return map;
+    }
+
+    function normalizeFinishKey(name) {
+      return String(name || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
     function extractMotifCodeFromUrl(url) {
@@ -664,7 +679,7 @@
 
       const finMap = product.finitionsMap || normalizeFinishMap(product.finitions || product.variants || product.imagesByFinish);
       const vitreeMap = product.finitionsVitreesMap || normalizeFinishMap(product.finitionsVitrees || product.vitreeFinitions);
-      const key = String(finishName || '').trim().toLowerCase();
+      const key = normalizeFinishKey(finishName);
 
       let baseUrl = '';
       if (key && finMap[key]) {
@@ -696,6 +711,60 @@
       }
 
       return toVitreeUrl(baseUrl);
+    }
+
+    function getMotifFinishName(motifCode) {
+      return {
+        MOTIF01: 'Chêne Naturel',
+        MOTIF02: 'Chêne Foncé',
+        MOTIF03: 'Chêne Sable',
+        MOTIF04: 'Gris Graphite',
+        MOTIF05: 'Blanc Ivoire',
+        MOTIF06: 'Noyer Chevron'
+      }[String(motifCode || '').toUpperCase()] || '';
+    }
+
+    function getMotifCodeForFinish(product, finishName) {
+      const finishKey = normalizeFinishKey(finishName);
+      const finishMap = product && (product.finitionsMap || normalizeFinishMap(product.finitions));
+      const motifFromImage = finishMap && extractMotifCodeFromUrl(finishMap[finishKey]);
+      if (motifFromImage) return motifFromImage;
+
+      const finishMotifs = {
+        'chene naturel': 'MOTIF01',
+        'chene fonce': 'MOTIF02',
+        'chene sable': 'MOTIF03',
+        'gris graphite': 'MOTIF04',
+        'noyer chevron': 'MOTIF06'
+      };
+      return finishMotifs[finishKey] || 'MOTIF01';
+    }
+
+    function getMotifImageUrl(product, motifCode, isVitree = false, finishName = '') {
+      const code = String(motifCode || '').toUpperCase();
+      const finishKey = normalizeFinishKey(finishName);
+      const finishMap = product && (isVitree
+        ? (product.finitionsVitreesMap || normalizeFinishMap(product.finitionsVitrees))
+        : (product.finitionsMap || normalizeFinishMap(product.finitions)));
+      const finishImage = finishMap && finishMap[finishKey];
+      if (finishImage && extractMotifCodeFromUrl(finishImage) === code) return finishImage;
+
+      const motif = Array.isArray(product && product.gallery)
+        ? product.gallery.find(item => String(item.motif || '').toUpperCase() === code)
+        : null;
+      if (!motif) return '';
+      return isVitree ? (motif.vitreeUrl || toVitreeUrl(motif.url)) : motif.url;
+    }
+
+    function getMotifLabel(product, motifCode, finishName = '') {
+      const code = String(motifCode || '').toUpperCase();
+      if (code === 'MOTIF05' && normalizeFinishKey(finishName) === 'blanc ivoire') {
+        return `Motif 05 - ${finishName}`;
+      }
+      const motif = Array.isArray(product && product.gallery)
+        ? product.gallery.find(item => String(item.motif || '').toUpperCase() === code)
+        : null;
+      return motif ? motif.label : '';
     }
 
     const KBDOOR_INTEGRATION = {
@@ -1664,14 +1733,18 @@
 
       if (state.wizard) {
         state.wizard.lockedColor = chosenColor;
+        state.wizard.selectedMotifCode = getMotifCodeForFinish(state.selectedProduct, chosenColor.name);
         state.wizard.configuredDoors = state.wizard.configuredDoors.map(d => {
           const doorModel = PRODUCTS.find(p => p.name === d.productName) || state.selectedProduct;
           const isVitree = Boolean(d.glazingLabel && d.glazingLabel.startsWith('Vitrée'));
+          const motifCode = getMotifCodeForFinish(doorModel, chosenColor.name);
           return {
             ...d,
             color: chosenColor.name,
             hex: chosenColor.hex,
-            previewImageUrl: getActiveModelImage(doorModel, chosenColor.name, 0, isVitree)
+            motifCode,
+            motifLabel: getMotifLabel(doorModel, motifCode, chosenColor.name),
+            previewImageUrl: getMotifImageUrl(doorModel, motifCode, isVitree, chosenColor.name) || getActiveModelImage(doorModel, chosenColor.name, 0, isVitree)
           };
         });
       }
@@ -1684,6 +1757,25 @@
           updateFinishesScrollButtons();
         }
       });
+    }
+
+    function selectConfiguratorMotif(motifCode) {
+      if (!state.wizard || state.wizard.step !== 'configure') return;
+      const normalizedCode = String(motifCode || '').toUpperCase();
+      const motif = state.selectedProduct.gallery.find(item => item.motif === normalizedCode);
+      if (!motif) return;
+
+      state.wizard.selectedMotifCode = normalizedCode;
+      const currentFinish = state.config.color && state.config.color.name;
+      const keepsCurrentFinish = normalizedCode === 'MOTIF05' &&
+        normalizeFinishKey(currentFinish) === 'blanc ivoire';
+      const finishName = keepsCurrentFinish ? currentFinish : getMotifFinishName(normalizedCode);
+      const matchingColor = COLORS.find(color => normalizeFinishKey(color.name) === normalizeFinishKey(finishName));
+      if (matchingColor) {
+        state.config.color = matchingColor;
+        state.wizard.lockedColor = matchingColor;
+      }
+      render();
     }
 
     function toggleConfiguratorDoor(selectionKey) {
@@ -1707,6 +1799,7 @@
       state.wizard.modelId = doorModel.id;
       state.config.color = activeFinish;
       state.wizard.lockedColor = activeFinish;
+      state.wizard.selectedMotifCode = getMotifCodeForFinish(doorModel, activeFinish.name);
       state.config.glazingEnabled = parsed.isVitree && roomSupportsGlazing(doorModel.category);
       return doorModel;
     }
@@ -1747,7 +1840,9 @@
         ? (hasGlazing ? `Vitrée (${glazingOpt.name}, +${formatDA(glazingOpt.price)})` : 'Non vitrée')
         : null;
 
-      const previewImg = getActiveModelImage(activeDoorProduct, state.config.color.name, 0, hasGlazing);
+      const motifCode = state.wizard.selectedMotifCode || getMotifCodeForFinish(activeDoorProduct, state.config.color.name);
+      const previewImg = getMotifImageUrl(activeDoorProduct, motifCode, hasGlazing, state.config.color.name)
+        || getActiveModelImage(activeDoorProduct, state.config.color.name, 0, hasGlazing);
       state.wizard.lockedColor = state.config.color;
 
       state.wizard.configuredDoors.push({
@@ -1756,6 +1851,8 @@
         productName: activeDoorProduct.name,
         color: state.config.color.name,
         hex: state.config.color.hex,
+        motifCode,
+        motifLabel: getMotifLabel(activeDoorProduct, motifCode, state.config.color.name),
         previewImageUrl: previewImg,
         glazingLabel: glazingSummary,
         glazingImageUrl: glazingOpt ? glazingOpt.imageUrl : '',
@@ -2043,13 +2140,14 @@
         enabled: supportsGlazing && Boolean(state.config.glazingEnabled),
         option: activeGlazingOption
       };
+      const availableMotifs = activeDoorProduct.gallery.filter(item => /^MOTIF\d+$/i.test(item.motif || ''));
+      const selectedMotifCode = availableMotifs.some(item => item.motif === state.wizard.selectedMotifCode)
+        ? state.wizard.selectedMotifCode
+        : getMotifCodeForFinish(activeDoorProduct, finishName);
+      const selectedMotif = availableMotifs.find(item => item.motif === selectedMotifCode) || availableMotifs[0];
 
-      const syncedPreviewSrc = getActiveModelImage(
-        activeDoorProduct,
-        finishName,
-        0,
-        glazingPreviewInfo.enabled
-      );
+      const syncedPreviewSrc = getMotifImageUrl(activeDoorProduct, selectedMotifCode, glazingPreviewInfo.enabled, finishName)
+        || getActiveModelImage(activeDoorProduct, finishName, 0, glazingPreviewInfo.enabled);
 
       return `
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 fade-in">
@@ -2093,9 +2191,34 @@
                 </div>
               </div>
 
+              ${availableMotifs.length > 1 ? `
+                <div class="mb-4 text-left">
+                  <h2 class="text-sm font-bold text-stone-900 mb-2">Motif de la porte</h2>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${availableMotifs.map(item => {
+                      const isSelected = item.motif === selectedMotifCode;
+                      const motifImage = getMotifImageUrl(activeDoorProduct, item.motif, glazingPreviewInfo.enabled, finishName) || item.url;
+                      const motifLabel = getMotifLabel(activeDoorProduct, item.motif, finishName);
+                      return `
+                        <button
+                          type="button"
+                          onclick="selectConfiguratorMotif('${escapeJsAttr(item.motif)}')"
+                          aria-pressed="${isSelected}"
+                          class="rounded-lg border p-2 text-left transition ${isSelected ? 'border-amber-600 bg-amber-50 ring-2 ring-amber-600/20' : 'border-stone-200 hover:border-stone-300 bg-white'}"
+                        >
+                          <img src="${escapeHtml(motifImage)}" alt="${escapeHtml(motifLabel)}" onerror="handlePhotoError(this, 'h-16')" class="h-16 w-full object-contain mb-1" />
+                          <span class="block text-[11px] font-semibold text-stone-800">${escapeHtml(motifLabel)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
               <div class="text-left bg-stone-50 p-4 rounded-xl border border-stone-200 text-xs space-y-1.5">
                 <p><strong>Pièce / Catégorie :</strong> ${escapeHtml(activeDoorProduct.category)}</p>
                 <p><strong>Modèle :</strong> ${escapeHtml(activeDoorProduct.name)}</p>
+                ${selectedMotif ? `<p><strong>Motif :</strong> ${escapeHtml(getMotifLabel(activeDoorProduct, selectedMotifCode, finishName))}</p>` : ''}
                 <p><strong>Finition / Coloris :</strong> ${escapeHtml(finishName)}</p>
                 <p><strong>Épaisseur du mur :</strong> <span id="kbdoor-wall-thickness-summary">${escapeHtml(wallSummary)}</span></p>
                 <p><strong>Dimensions :</strong> ${escapeHtml(dimSummary)}</p>
@@ -2206,13 +2329,17 @@
 
     function addToCart() {
       const { unitPrice } = calculateConfigTotal();
-      const previewImg = getActiveModelImage(state.selectedProduct, state.config.color.name, state.galleryIndex, false);
+      const motifCode = state.wizard.selectedMotifCode || getMotifCodeForFinish(state.selectedProduct, state.config.color.name);
+      const previewImg = getMotifImageUrl(state.selectedProduct, motifCode, false, state.config.color.name)
+        || getActiveModelImage(state.selectedProduct, state.config.color.name, state.galleryIndex, false);
       state.cart.push({
         uid: Date.now(),
         needLabel: state.selectedProduct.category,
         productName: state.selectedProduct.name,
         color: state.config.color.name,
         hex: state.config.color.hex,
+        motifCode,
+        motifLabel: getMotifLabel(state.selectedProduct, motifCode, state.config.color.name),
         previewImageUrl: previewImg,
         wallThickness: state.config.wallThickness ? `${state.config.wallThickness} cm` : '',
         dimension: state.config.dimension.value,
@@ -2302,47 +2429,54 @@
                           </span>
                         </div>
 
-                        <dl class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 rounded-xl bg-stone-50 border border-stone-200/80 p-3 text-xs text-stone-700">
-                          <div>
-                            <dt class="font-semibold text-stone-500 inline">Modèle :</dt>
-                            <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.productName)}</dd>
-                          </div>
-                          ${item.needLabel ? `
+                        <details class="cart-item-details mt-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-stone-700">
+                          <summary class="flex cursor-pointer items-center justify-between gap-3 rounded-xl p-3 font-semibold hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                            <span class="flex min-w-0 flex-1 items-center gap-1.5">
+                              <span class="h-3 w-3 shrink-0 rounded-full border border-stone-300" style="background-color:${escapeHtml(item.hex || '#b48352')}"></span>
+                              <span class="truncate">${escapeHtml([item.color || 'Standard', item.motifCode || item.motifLabel].filter(Boolean).join(' · '))}</span>
+                            </span>
+                            <span class="flex shrink-0 items-center gap-1.5 text-stone-500">
+                              Voir les détails
+                              <svg class="cart-item-chevron h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                              </svg>
+                            </span>
+                          </summary>
+                          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 px-3 pb-3 text-xs text-stone-700">
                             <div>
-                              <dt class="font-semibold text-stone-500 inline">Pièce / Catégorie :</dt>
-                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.needLabel)}</dd>
+                              <dt class="font-semibold text-stone-500 inline">Modèle :</dt>
+                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.productName)}</dd>
                             </div>
-                          ` : ''}
-                          <div class="flex items-center gap-1.5">
-                            <dt class="font-semibold text-stone-500">Finition / Coloris :</dt>
-                            <dd class="font-bold text-stone-900 inline-flex items-center gap-1.5">
-                              <span class="w-3 h-3 rounded-full border border-stone-300 inline-block shrink-0" style="background-color:${escapeHtml(item.hex || '#b48352')}"></span>
-                              <span>${escapeHtml(item.color || 'Standard')}</span>
-                            </dd>
-                          </div>
-                          <div>
-                            <dt class="font-semibold text-stone-500 inline">Dimensions :</dt>
-                            <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.dimension || 'Standard')}</dd>
-                          </div>
-                          <div>
-                            <dt class="font-semibold text-stone-500 inline">Épaisseur du mur :</dt>
-                            <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.wallThickness || 'Non renseignée (Standard)')}</dd>
-                          </div>
-                          <div>
-                            <dt class="font-semibold text-stone-500 inline">Sens d'ouverture :</dt>
-                            <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.opening || 'Standard')}</dd>
-                          </div>
-                          <div>
-                            <dt class="font-semibold text-stone-500 inline">Quincaillerie / Poignée :</dt>
-                            <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.handle || 'Aucun')}</dd>
-                          </div>
-                          ${item.glazingLabel ? `
-                            <div class="sm:col-span-2">
-                              <dt class="font-semibold text-stone-500 inline">Vitrage :</dt>
-                              <dd class="font-bold text-sky-900 inline ml-1">${escapeHtml(item.glazingLabel)}</dd>
+                            ${item.needLabel ? `
+                              <div class="sm:col-span-2">
+                                <dt class="font-semibold text-stone-500 inline">Pièce / Catégorie :</dt>
+                                <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.needLabel)}</dd>
+                              </div>
+                            ` : ''}
+                            <div>
+                              <dt class="font-semibold text-stone-500 inline">Dimensions :</dt>
+                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.dimension || 'Standard')}</dd>
                             </div>
-                          ` : ''}
-                        </dl>
+                            <div>
+                              <dt class="font-semibold text-stone-500 inline">Épaisseur du mur :</dt>
+                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.wallThickness || 'Non renseignée (Standard)')}</dd>
+                            </div>
+                            <div>
+                              <dt class="font-semibold text-stone-500 inline">Sens d'ouverture :</dt>
+                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.opening || 'Standard')}</dd>
+                            </div>
+                            <div>
+                              <dt class="font-semibold text-stone-500 inline">Quincaillerie / Poignée :</dt>
+                              <dd class="font-bold text-stone-900 inline ml-1">${escapeHtml(item.handle || 'Aucun')}</dd>
+                            </div>
+                            ${item.glazingLabel ? `
+                              <div class="sm:col-span-2">
+                                <dt class="font-semibold text-stone-500 inline">Vitrage :</dt>
+                                <dd class="font-bold text-sky-900 inline ml-1">${escapeHtml(item.glazingLabel)}</dd>
+                              </div>
+                            ` : ''}
+                          </dl>
+                        </details>
 
                         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                           <span class="text-xs font-semibold text-stone-500">
