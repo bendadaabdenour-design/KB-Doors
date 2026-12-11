@@ -20,6 +20,8 @@ Le site sait enregistrer les commandes (`commandes`) et demandes de devis/contac
 6. Dans **Authentication > Users**, créez ou sélectionnez le compte administrateur, puis modifiez ses **app_metadata** en ajoutant `"role": "admin"`. N'accordez pas ce rôle aux comptes clients.
 7. Déployez les fichiers du dépôt. Les clients peuvent suivre leur commande avec son numéro et le téléphone associé ; l'administrateur se connecte à [`admin-commandes.html`](admin-commandes.html) pour mettre à jour le statut.
 
+Si Supabase est déjà configuré, exécutez de nouveau `supabase/schema.sql`, puis `supabase/tracking.sql` pour ajouter le mode de livraison et le choix de pose aux commandes et à leur affichage administrateur.
+
 **Important :** ne mettez jamais la clé `service_role` dans `supabase-config.js` ni dans le navigateur. Les clés `anon` sont publiques : les politiques RLS limitent les accès à l'insertion, mais une protection anti-spam (par exemple CAPTCHA ou Edge Function avec limitation de débit) reste recommandée avant une mise en production à grande échelle.
 
 La page de gestion ne permet pas l'inscription. Seuls les comptes dont le champ `app_metadata.role` vaut `admin` peuvent consulter les commandes et modifier leurs statuts. La recherche publique de suivi ne renvoie que le numéro, la date et le statut, après vérification du numéro de commande et du téléphone.

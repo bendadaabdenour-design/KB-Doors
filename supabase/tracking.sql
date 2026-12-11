@@ -73,7 +73,9 @@ revoke all on function public.suivre_commande(text, text) from public;
 revoke all on function public.suivre_commande(text, text) from anon, authenticated;
 grant execute on function public.suivre_commande(text, text) to anon, authenticated;
 
-create or replace function public.admin_lister_commandes()
+drop function if exists public.admin_lister_commandes();
+
+create function public.admin_lister_commandes()
 returns table (
   id text,
   date text,
@@ -81,7 +83,9 @@ returns table (
   phone text,
   wilaya text,
   total text,
-  status text
+  status text,
+  delivery_method text,
+  installation_requested boolean
 )
 language plpgsql
 security definer
@@ -94,7 +98,8 @@ begin
 
   return query
   select c.id, c.date, c.client, c.phone, c.wilaya, c.total,
-    coalesce(s.status, 'Commande reçue - en attente de confirmation')
+    coalesce(s.status, 'Commande reçue - en attente de confirmation'),
+    c.delivery_method, c.installation_requested
   from public.commandes as c
   left join lateral (
     select h.status, h.created_at

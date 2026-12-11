@@ -368,8 +368,8 @@
         <h4 class="text-white font-semibold mb-3">Livraison &amp; Paiement</h4>
         <ul class="space-y-2 text-sm text-stone-400">
           <li>Livraison rapide vers les 58 Wilayas</li>
-          <li>Paiement à la livraison (Cash)</li>
-          <li>Carte CIB / Edahabia &amp; BaridiMob</li>
+          <li>Paiement en espèces au point de paiement</li>
+          <li>Carte Edahabia / CIB, virement et BaridiMob</li>
           <li>Garantie fabricant 10 ans</li>
         </ul>
       </div>
@@ -931,6 +931,41 @@
       { code: "01", name: "01 - Adrar", fee: 6500 }
     ];
 
+    const PAYMENT_METHODS = [
+      'Espèces en agence (Cash)',
+      'Carte Edahabia / CIB (Chargily)',
+      'Virement bancaire / BaridiMob'
+    ];
+    const FEATURED_BEDROOM_FINISHES = {
+      'chambre-m1': ['Chêne Naturel', 'Chêne Foncé', 'Chêne Sable'],
+      'chambre-m2': ['Chêne Naturel', 'Blanc Ivoire', 'Gris Graphite'],
+      'chambre-m3': ['Chêne Naturel', 'Chêne Sable', 'Noyer Chevron'],
+      'chambre-m4': ['Chêne Naturel', 'Chêne Foncé', 'Blanc Ivoire'],
+      'chambre-m5': ['Chêne Naturel', 'Gris Graphite', 'Noyer Chevron'],
+      'chambre-m6': ['Chêne Naturel', 'Chêne Sable', 'Blanc Ivoire']
+    };
+    const BEDROOM_FINISH_IMAGE_FILES = {
+      'chene naturel': 'MOTIF01-chene-naturel',
+      'chene fonce': 'MOTIF02-chene-fonce',
+      'chene sable': 'MOTIF03-chene-sable',
+      'gris graphite': 'MOTIF04-gris-graphite',
+      'blanc ivoire': 'MOTIF05-blanc-ivoire',
+      'noyer chevron': 'MOTIF06-noyer-chevron'
+    };
+    const DELIVERY_METHODS = ['Domicile', 'Agence', 'Dépôt le plus proche'];
+    const PAYMENT_LOCATIONS = [
+      'Alger',
+      'Boumerdès',
+      'Blida',
+      'Tipaza',
+      'Sidi Abdallah',
+      'Draria',
+      'Sidi Bel Abbès',
+      'Bordj El Bahri',
+      'Oran',
+      'Chéraga'
+    ];
+
     function escapeHtml(val) {
       return String(val == null ? '' : val)
         .replace(/&/g, '&amp;')
@@ -1125,7 +1160,9 @@
       },
       cart: safeReadArray('dz_wpc_cart'),
       selectedWilaya: WILAYAS[0],
-      paymentMethod: 'Paiement à la livraison (Cash)',
+      paymentMethod: PAYMENT_METHODS[0],
+      deliveryMethod: DELIVERY_METHODS[0],
+      installationRequested: false,
       prefillContact: '',
       trackingOrderId: '',
       trackingPhone: ''
@@ -1154,7 +1191,7 @@
       document.getElementById('mobile-menu').classList.toggle('hidden');
     }
 
-    function navigate(page, productId = null, trackingId = null, trackingPhone = null) {
+    function navigate(page, productId = null, trackingId = null, trackingPhone = null, finishName = null) {
       closeNumericKeypad();
       closeImageLightbox();
       if (page === 'catalog') state.filter = 'Chambre';
@@ -1164,11 +1201,14 @@
         if (found) {
           state.selectedProduct = found;
           state.galleryIndex = 0;
-          const defaultFinish = getDefaultFinishColor();
-          state.config.color = defaultFinish;
+          const chosenFinish = finishName
+            ? COLORS.find(color => normalizeFinishKey(color.name) === normalizeFinishKey(finishName))
+            : null;
+          const activeFinish = chosenFinish || getDefaultFinishColor();
+          state.config.color = activeFinish;
           const initialVitree = Boolean(state.config.glazingEnabled && roomSupportsGlazing(found.category));
           state.wizard = createInitialWizard(found, initialVitree);
-          state.wizard.lockedColor = defaultFinish;
+          state.wizard.lockedColor = activeFinish;
         }
       } else if (page === 'configurator') {
         if (!state.wizard || state.wizard.modelId !== state.selectedProduct.id) {
@@ -1188,7 +1228,13 @@
       render();
     }
 
-    function handlePhotoError(imgEl, heightClass) {
+    function handlePhotoError(imgEl, heightClass, strictFeaturedImage = false) {
+      if (strictFeaturedImage) {
+        const featuredCard = imgEl.closest('.featured-banner-item');
+        if (featuredCard) featuredCard.remove();
+        else imgEl.remove();
+        return;
+      }
       if (imgEl.dataset.fallback && imgEl.src !== imgEl.dataset.fallback) {
         imgEl.src = imgEl.dataset.fallback;
         imgEl.dataset.fallback = '';
@@ -1265,7 +1311,7 @@
       stopHeroCarousel();
     });
 
-    function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null, lightboxMeta = null) {
+    function renderProductPhoto(product, imgHeightClass = 'h-64', extraImgClass = '', finishName = '', galleryIndex = 0, glazingInfo = null, lightboxMeta = null, strictFeaturedImage = false) {
       const effectiveFinish = finishName || getDefaultFinishColor().name;
       const isVitree = Boolean(glazingInfo && glazingInfo.enabled);
       const primarySrc = getActiveModelImage(product, effectiveFinish, galleryIndex, isVitree);
@@ -1286,7 +1332,7 @@
             src="${escapeHtml(primarySrc)}"
             alt="${escapeHtml(altText)}"
             data-fallback="${escapeHtml(fallbackSrc)}"
-            onerror="handlePhotoError(this, '${escapeJsAttr(imgHeightClass)}')"
+            onerror="handlePhotoError(this, '${escapeJsAttr(imgHeightClass)}', ${strictFeaturedImage})"
             ${isZoomable ? `onclick="openImageLightbox('${escapeJsAttr(primarySrc)}', '${escapeJsAttr(zoomTitle)}', '${escapeJsAttr(zoomBadge)}')"` : ''}
             class="mx-auto ${imgHeightClass} w-full rounded-xl object-contain ${isZoomable ? 'cursor-zoom-in transition-transform duration-200 group-hover/photo:scale-[1.02]' : ''} ${extraImgClass}"
           />
@@ -1321,8 +1367,23 @@
     }
 
     function renderHome() {
-      const defaultFinishName = getDefaultFinishColor().name;
       const activeSlide = HERO_SLIDES[heroSlideIndex] || HERO_SLIDES[0];
+      const featuredBedroomItems = PRODUCTS
+        .filter(product => normalizeFinishKey(product.category) === 'chambre')
+        .flatMap(product => {
+          const productId = String(product.id || '').toLowerCase();
+          const finishes = FEATURED_BEDROOM_FINISHES[productId] || [];
+          const modelNumber = productId.match(/^chambre-m([1-6])$/);
+          if (!modelNumber || finishes.length !== 3) return [];
+
+          product.finitionsMap = { ...(product.finitionsMap || {}) };
+          return finishes.map(finishName => {
+            const imageFile = BEDROOM_FINISH_IMAGE_FILES[normalizeFinishKey(finishName)];
+            product.finitionsMap[normalizeFinishKey(finishName)] =
+              `./modeles/Chambre/M${modelNumber[1]}/${imageFile}.WEBP`;
+            return { product, finishName };
+          });
+        });
 
       return `
         <div class="fade-in">
@@ -1464,13 +1525,13 @@
               <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
                 <div>
                   <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Nos modèles phares</h2>
-                  <p class="text-stone-600">Choisissez vos dimensions, finitions et accessoires sur chaque modèle.</p>
+                  <p class="text-stone-600">Tous nos modèles de chambre, chacun présenté dans trois finitions disponibles.</p>
                 </div>
                 <button onclick="navigate('catalog')" class="text-amber-700 font-semibold hover:underline">Voir tout le catalogue -&gt;</button>
               </div>
               <div class="featured-banner-wrap">
                 <div class="featured-banner-track">
-                  ${[...PRODUCTS, ...PRODUCTS].map(p => `<div class="featured-banner-item">${renderProductCard(p, false, false, defaultFinishName)}</div>`).join('')}
+                  ${[...featuredBedroomItems, ...featuredBedroomItems].map(({ product, finishName }) => `<div class="featured-banner-item">${renderProductCard(product, true, false, finishName)}</div>`).join('')}
                 </div>
               </div>
             </div>
@@ -1482,9 +1543,16 @@
     function renderProductCard(p, isFeatured = false, isVitree = false, finishName = '', allowZoom = false) {
       const showVitree = Boolean(isVitree && roomSupportsGlazing(p.category));
       const activeFinish = finishName || getDefaultFinishColor().name;
-      const displayPrice = p.basePrice + (showVitree ? (GLAZING_OPTIONS[0]?.price || 3500) : 0);
+      const finishPrice = isFeatured
+        ? Number((COLORS.find(color => normalizeFinishKey(color.name) === normalizeFinishKey(activeFinish)) || {}).price || 0)
+        : 0;
+      const displayPrice = p.basePrice + finishPrice + (showVitree ? (GLAZING_OPTIONS[0]?.price || 3500) : 0);
       const cardTitle = `${p.name}${showVitree ? ' (Vitrée)' : ''}`;
       const cardBadge = `${p.category}${showVitree ? ' • Vitrée' : ''}`;
+      const featuredFinishLabel = isFeatured ? ` • ${escapeHtml(activeFinish)}` : '';
+      const finishNavigationArgs = isFeatured
+        ? `, null, null, '${escapeJsAttr(activeFinish)}'`
+        : '';
 
       return `
         <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col h-full">
@@ -1496,20 +1564,21 @@
               activeFinish,
               0,
               showVitree ? { enabled: true, option: null } : null,
-              allowZoom ? { enabled: true, title: cardTitle, badge: cardBadge } : null
+              allowZoom ? { enabled: true, title: cardTitle, badge: cardBadge } : null,
+              isFeatured
             )}
           </div>
           <div class="p-6 flex-1 flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
-                ${escapeHtml(p.category)}${showVitree ? ' • Vitrée' : ''}
+                ${escapeHtml(p.category)}${showVitree ? ' • Vitrée' : ''}${featuredFinishLabel}
               </span>
               <span class="font-bold text-stone-900">${formatDA(displayPrice)}</span>
             </div>
             <h3 class="text-lg font-bold text-stone-900 mb-2">${escapeHtml(p.name)}${showVitree ? ' (Vitrée)' : ''}</h3>
             <p class="text-sm text-stone-600 mb-6 flex-1">${escapeHtml(p.desc)}</p>
             <button
-              onclick="state.config.glazingEnabled=${showVitree ? 'true' : 'false'}; navigate('configurator', '${escapeJsAttr(p.id)}');"
+              onclick="state.config.glazingEnabled=${showVitree ? 'true' : 'false'}; navigate('configurator', '${escapeJsAttr(p.id)}'${finishNavigationArgs});"
               class="w-full bg-stone-900 hover:bg-amber-700 text-white font-semibold py-3 rounded-xl transition text-sm"
             >
               Commander
@@ -2544,9 +2613,25 @@
                 </div>
 
                 <div>
+                  <label for="order-delivery-method" class="block text-xs font-bold text-stone-700 mb-1">Mode de livraison *</label>
+                  <select id="order-delivery-method" onchange="state.deliveryMethod=this.value" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-white">
+                    ${DELIVERY_METHODS.map(method => `<option value="${escapeHtml(method)}" ${state.deliveryMethod === method ? 'selected' : ''}>${escapeHtml(method)}</option>`).join('')}
+                  </select>
+                </div>
+
+                <fieldset>
+                  <legend class="block text-xs font-bold text-stone-700 mb-2">Service de pose</legend>
+                  <div class="flex gap-4 text-sm">
+                    <label class="flex items-center gap-2"><input type="radio" name="installation" value="true" ${state.installationRequested ? 'checked' : ''} onchange="state.installationRequested=true"/> Oui</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="installation" value="false" ${!state.installationRequested ? 'checked' : ''} onchange="state.installationRequested=false"/> Non</label>
+                  </div>
+                  <p class="mt-1 text-xs text-stone-500">Si vous choisissez la pose, notre équipe vous confirmera sa disponibilité et son tarif.</p>
+                </fieldset>
+
+                <div>
                   <label class="block text-xs font-bold text-stone-700 mb-2">Mode de paiement</label>
                   <div class="space-y-2">
-                    ${["Paiement à la livraison (Cash)", "Carte CIB / Edahabia (SATIM)", "BaridiMob / Virement CCP"].map(pm => `
+                    ${PAYMENT_METHODS.map(pm => `
                       <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer ${state.paymentMethod === pm ? 'border-amber-600 bg-amber-50' : 'border-stone-200'}">
                         <input type="radio" name="pay" ${state.paymentMethod === pm ? 'checked' : ''} onchange="state.paymentMethod='${escapeJsAttr(pm)}'; render();"/>
                         <span class="text-xs font-semibold text-stone-800">${escapeHtml(pm)}</span>
@@ -2554,6 +2639,27 @@
                     `).join('')}
                   </div>
                 </div>
+
+                ${state.paymentMethod === PAYMENT_METHODS[0] ? `
+                  <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700">
+                    <p class="font-bold text-stone-900">Paiement en espèces</p>
+                    <p class="mt-1">Après validation, les points de paiement et les instructions adaptées à votre mode de livraison s'afficheront.</p>
+                  </div>
+                ` : ''}
+
+                ${state.paymentMethod === PAYMENT_METHODS[1] ? `
+                  <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-stone-700">
+                    <p class="font-bold text-stone-900">Paiement sécurisé Chargily</p>
+                    <p class="mt-1">Le paiement s'effectuera sur la page sécurisée Chargily (Edahabia / CIB). Cette option nécessite une API backend configurée par KBDOOR ; la clé secrète ne doit jamais être placée dans cette page.</p>
+                  </div>
+                ` : ''}
+
+                ${state.paymentMethod === PAYMENT_METHODS[2] ? `
+                  <div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm text-stone-700">
+                    <p class="font-bold text-stone-900">Virement / versement</p>
+                    <p class="mt-1 text-xs">Après validation, votre ordre de versement avec le montant et la référence de commande s’affichera et pourra être téléchargé. Les coordonnées bancaires seront à confirmer auprès de KBDOOR.</p>
+                  </div>
+                ` : ''}
 
                 <div class="border-t border-stone-200 pt-4 space-y-2 text-sm">
                   <div class="flex justify-between text-stone-600"><span>Sous-total portes</span><span>${formatDA(subtotal)}</span></div>
@@ -2588,11 +2694,40 @@
         phone,
         wilaya: state.selectedWilaya.name,
         address,
+        deliveryMethod: state.deliveryMethod,
+        installationRequested: state.installationRequested,
         payment: state.paymentMethod,
         status: ORDER_STATUSES[0],
         total: formatDA(totalAmount),
         items: state.cart
       };
+
+      if (state.paymentMethod === PAYMENT_METHODS[1]) {
+        const paymentConfig = window.KBDOOR_PAYMENT_CONFIG || {};
+        const checkoutEndpoint = paymentConfig.chargilyCheckoutEndpoint;
+        if (!checkoutEndpoint) {
+          alert("Le paiement Chargily n'est pas encore configuré côté serveur. Contactez KBDOOR pour finaliser votre commande.");
+          return;
+        }
+
+        try {
+          const response = await fetch(checkoutEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order: orderRecord, amount: totalAmount, currency: 'dzd' })
+          });
+          const checkout = await response.json();
+          if (!response.ok || !checkout.checkout_url) {
+            throw new Error(checkout.error || 'Le lien de paiement Chargily est indisponible.');
+          }
+          localStorage.setItem('dz_wpc_pending_payment_order', JSON.stringify(orderRecord));
+          window.location.assign(checkout.checkout_url);
+        } catch (error) {
+          console.error('Échec de création du paiement Chargily :', error);
+          alert("Impossible d'ouvrir le paiement Chargily. Votre commande n'a pas été confirmée. Réessayez ou contactez-nous.");
+        }
+        return;
+      }
 
       const orders = safeReadArray('dz_wpc_orders');
       orders.unshift(orderRecord);
@@ -2613,19 +2748,158 @@
       state.cart = [];
       saveCart();
 
-      const waText = encodeURIComponent(`Bonjour KBDOOR, je viens de passer la commande ${orderRecord.id} (${orderRecord.total}) pour livraison à ${orderRecord.wilaya}. Client : ${name} (${phone}).`);
+      const waText = encodeURIComponent(`Bonjour KBDOOR, voici le reçu de ma commande ${orderRecord.id} : montant ${orderRecord.total}, paiement par ${orderRecord.payment}, livraison ${orderRecord.deliveryMethod} à ${orderRecord.wilaya}, ${orderRecord.address}, pose : ${orderRecord.installationRequested ? 'oui' : 'non'}. Client : ${name} (${phone}).`);
+      const transferDownload = state.paymentMethod === PAYMENT_METHODS[2]
+        ? `<button type="button" onclick="downloadTransferOrder('${escapeJsAttr(orderRecord.id)}')" class="mt-4 w-full bg-stone-900 hover:bg-stone-700 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">Télécharger l’ordre de versement (PDF)</button>`
+        : '';
+      const paymentInstructions = state.paymentMethod === PAYMENT_METHODS[0]
+        ? `<p class="text-stone-600 text-sm mb-3">Pour payer <strong>${escapeHtml(orderRecord.total)}</strong> en espèces, rendez-vous au point de paiement le plus proche de votre adresse. Localités communiquées : ${PAYMENT_LOCATIONS.map(escapeHtml).join(' · ')}. Les adresses exactes sont à confirmer avec notre équipe.</p>`
+        : `<div class="rounded-xl border border-stone-200 bg-stone-50 p-4 text-left text-sm mb-5">
+             <p class="font-bold text-stone-900">Ordre de virement — ${escapeHtml(orderRecord.id)}</p>
+             <p class="mt-2 text-stone-700">Montant : <strong>${escapeHtml(orderRecord.total)}</strong></p>
+             <p class="text-stone-700">Bénéficiaire : [À compléter]</p>
+             <p class="text-stone-700">Banque / CCP : [À compléter]</p>
+             <p class="text-stone-700">RIP / RIB et clé : [À compléter]</p>
+             <p class="mt-2 text-xs text-red-700">Veuillez demander les coordonnées bancaires confirmées à KBDOOR avant d'effectuer le virement.</p>
+             ${transferDownload}
+           </div>`;
+      const needsPaymentLocations = state.paymentMethod === PAYMENT_METHODS[0] ||
+        orderRecord.deliveryMethod !== DELIVERY_METHODS[0];
+      const deliveryMessage = orderRecord.deliveryMethod === 'Domicile'
+        ? `Votre commande sera livrée à domicile à l'adresse indiquée : ${escapeHtml(orderRecord.address)}.`
+        : orderRecord.deliveryMethod === 'Agence'
+          ? 'Votre commande sera à retirer dans une agence. Notre équipe vous confirmera l’agence exacte avant votre déplacement.'
+          : 'Votre commande sera à retirer au dépôt le plus proche. Notre équipe vous communiquera son adresse exacte avant votre déplacement.';
+      const installationMessage = orderRecord.installationRequested
+        ? '<p class="mt-2 text-sm text-stone-700">Pose demandée : oui. La disponibilité et le tarif seront confirmés par notre équipe.</p>'
+        : '<p class="mt-2 text-sm text-stone-700">Service de pose : non.</p>';
+      const paymentLocations = needsPaymentLocations ? `
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 mb-5 text-left">
+          <p class="font-bold text-stone-900">Agences et localités disponibles</p>
+          <p class="mt-1 text-xs text-stone-600">Choisissez le point le plus proche de votre adresse. Les noms ci-dessous sont les localités communiquées ; l’adresse exacte doit être confirmée auprès de KBDOOR avant déplacement.</p>
+          <ul class="mt-3 grid grid-cols-2 gap-2 text-sm">
+            ${PAYMENT_LOCATIONS.map(location => `<li><a class="text-amber-800 underline" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ', Algérie')}" target="_blank" rel="noopener noreferrer">${escapeHtml(location)}</a></li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
       document.getElementById('app-content').innerHTML = `
-        <div class="max-w-xl mx-auto px-4 py-20 text-center fade-in">
+        <div role="status" aria-live="polite" class="max-w-xl mx-auto px-4 py-20 text-center fade-in">
           <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-4">OK</div>
-          <h1 class="text-2xl font-bold text-stone-900 mb-2">Commande enregistrée (${escapeHtml(orderRecord.id)})</h1>
+          <h1 class="text-2xl font-bold text-stone-900 mb-2">Commande enregistrée</h1>
+          <div class="rounded-xl border border-stone-200 bg-white p-4 mb-5 text-left text-sm">
+            <p class="font-bold text-stone-900">Reçu de commande ${escapeHtml(orderRecord.id)}</p>
+            <p class="mt-2 text-stone-700">Client : ${escapeHtml(name)} · ${escapeHtml(phone)}</p>
+            <p class="text-stone-700">Livraison : ${escapeHtml(orderRecord.address)}, ${escapeHtml(orderRecord.wilaya)}</p>
+            <p class="text-stone-700">Mode de livraison : ${escapeHtml(orderRecord.deliveryMethod)}</p>
+            <p class="text-stone-700">Mode de paiement : ${escapeHtml(orderRecord.payment)}</p>
+            <p class="font-bold text-stone-900">Total à régler : ${escapeHtml(orderRecord.total)}</p>
+            ${installationMessage}
+            <div class="mt-4 border-t border-stone-100 pt-4">
+              <button onclick="navigate('tracking', null, '${escapeJsAttr(orderRecord.id)}', '${escapeJsAttr(phone)}')" class="w-full bg-amber-600 hover:bg-amber-500 text-white font-semibold px-5 py-3 rounded-xl text-sm transition">Suivre ma commande</button>
+            </div>
+          </div>
+          ${paymentInstructions}
+          ${paymentLocations}
+          <p class="text-stone-700 text-sm mb-5">${deliveryMessage}</p>
           <p class="text-stone-600 text-sm mb-6">Merci ${escapeHtml(name)}. Notre service commercial à Alger vous contactera au <strong>${escapeHtml(phone)}</strong> sous 24h pour confirmer la livraison vers <strong>${escapeHtml(orderRecord.wilaya)}</strong>.</p>
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <button onclick="navigate('tracking', null, '${escapeJsAttr(orderRecord.id)}', '${escapeJsAttr(phone)}')" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Suivre ma commande</button>
-            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Confirmer via WhatsApp</a>
+            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 py-3 rounded-xl text-sm transition">Envoyer le reçu par WhatsApp</a>
             <button onclick="navigate('home')" class="bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold px-6 py-3 rounded-xl text-sm transition">Retour à l'accueil</button>
           </div>
         </div>
       `;
+    }
+
+    function downloadTransferOrder(orderId) {
+      const order = safeReadArray('dz_wpc_orders').find(item => item.id === orderId);
+      if (!order) {
+        alert("Impossible de retrouver cette commande pour générer l’ordre de versement.");
+        return;
+      }
+
+      const toPdfText = value => String(value == null ? '' : value)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[’‘]/g, "'")
+        .replace(/[–—]/g, '-')
+        .replace(/œ/gi, 'oe')
+        .replace(/æ/gi, 'ae')
+        .replace(/[^\x20-\x7E]/g, ' ');
+      const escapePdfText = value => toPdfText(value)
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+      const wrapPdfLine = value => {
+        const words = toPdfText(value).split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = '';
+        words.forEach(word => {
+          if (line && (line + ' ' + word).length > 82) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = line ? line + ' ' + word : word;
+          }
+        });
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+      };
+      const orderLines = [
+        `Reference : ${order.id}`,
+        `Date : ${order.date}`,
+        `Client : ${order.client}`,
+        `Telephone : ${order.phone}`,
+        `Montant a verser : ${order.total}`,
+        `Wilaya : ${order.wilaya}`,
+        `Adresse : ${order.address}`,
+        `Mode de livraison : ${order.deliveryMethod || DELIVERY_METHODS[0]}`,
+        `Service de pose : ${order.installationRequested ? 'Oui (tarif a confirmer)' : 'Non'}`,
+        '',
+        'Coordonnees du beneficiaire (a confirmer aupres de KBDOOR) :',
+        'Beneficiaire : [A completer]',
+        'Banque / CCP : [A completer]',
+        'RIP / RIB et cle : [A completer]',
+        '',
+        `Reference a indiquer dans le virement : ${order.id}`,
+        'Ne versez pas les fonds avant confirmation des coordonnees bancaires par KBDOOR.'
+      ].flatMap(wrapPdfLine);
+      let stream = 'BT\n/F1 16 Tf\n50 790 Td\n(ORDRE DE VERSEMENT - KBDOOR) Tj\n/F1 10 Tf\n';
+      let y = 755;
+      orderLines.forEach(line => {
+        stream += `1 0 0 1 50 ${y} Tm\n(${escapePdfText(line)}) Tj\n`;
+        y -= 18;
+      });
+      stream += 'ET';
+
+      const objects = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
+      ];
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objects.forEach((object, index) => {
+        offsets.push(pdf.length);
+        pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+      });
+      const xrefOffset = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      offsets.slice(1).forEach(offset => {
+        pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+      });
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      const blob = new Blob([pdf], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ordre-versement-${order.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function normalizeTrackingPhone(value) {

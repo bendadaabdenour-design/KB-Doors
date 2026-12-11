@@ -37,13 +37,15 @@
         </div>
       </div>
       <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white shadow-sm">
-        <table class="w-full min-w-[850px] text-left text-sm">
+        <table class="w-full min-w-[1050px] text-left text-sm">
           <thead class="bg-stone-100 text-stone-700">
             <tr>
               <th class="px-4 py-3">Commande</th>
               <th class="px-4 py-3">Date</th>
               <th class="px-4 py-3">Client / Téléphone</th>
               <th class="px-4 py-3">Wilaya</th>
+              <th class="px-4 py-3">Livraison</th>
+              <th class="px-4 py-3">Pose</th>
               <th class="px-4 py-3">Total</th>
               <th class="px-4 py-3">Statut</th>
               <th class="px-4 py-3">Action</th>
@@ -111,7 +113,15 @@
         ordersList.replaceChildren();
         for (const order of data || []) {
           const row = document.createElement('tr');
-          const values = [order.id, order.date, (order.client || '') + ' / ' + (order.phone || ''), order.wilaya, order.total];
+          const values = [
+            order.id,
+            order.date,
+            (order.client || '') + ' / ' + (order.phone || ''),
+            order.wilaya,
+            order.delivery_method || 'Domicile',
+            order.installation_requested ? 'Oui' : 'Non',
+            order.total
+          ];
           for (const value of values) {
             const cell = document.createElement('td');
             cell.className = 'px-4 py-3 align-top';
