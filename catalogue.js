@@ -953,3 +953,63 @@ window.KBDOOR_CATALOGUE = {
     }
   ]
 };
+
+const KBDOOR_CATALOGUE_FINISHES = [
+  { label: "Chêne Naturel", slug: "MOTIF01-chene-naturel" },
+  { label: "Chêne Foncé", slug: "MOTIF02-chene-fonce" },
+  { label: "Chêne Sable", slug: "MOTIF03-chene-sable" },
+  { label: "Gris Graphite", slug: "MOTIF04-gris-graphite" },
+  { label: "Blanc Ivoire", slug: "MOTIF05-blanc-ivoire" },
+  { label: "Noyer Chevron", slug: "MOTIF06-noyer-chevron" }
+];
+
+const KBDOOR_CATALOGUE_CATEGORY_FOLDERS = {
+  "Cuisine": "Cuisine",
+  "Chambre": "Chambre",
+  "Salle de Bain": "Salle-de-bain",
+  "Salon": "Salon"
+};
+
+window.KBDOOR_CATALOGUE.models.forEach(model => {
+  const modelNumber = String(model.id).match(/-m([1-6])$/i);
+  const categoryFolder = KBDOOR_CATALOGUE_CATEGORY_FOLDERS[model.category];
+  if (!modelNumber || !categoryFolder) return;
+
+  const modelFolder = `./modeles/${categoryFolder}/M${modelNumber[1]}`;
+  const supportsGlazing = model.category !== "Chambre";
+  const finishes = {};
+  const glazingFinishes = {};
+
+  model.images = KBDOOR_CATALOGUE_FINISHES.map((finish, index) => {
+    let url = `${modelFolder}/${finish.slug}.WEBP`;
+    if (model.category === "Salle de Bain" && modelNumber[1] === "5" && index === 1) {
+      url = `${modelFolder}/Salle de bain MOTIF02-chene-fonce.WEBP`;
+    }
+
+    finishes[finish.label] = url;
+    const vitreeUrl = supportsGlazing ? `${modelFolder}/${finish.slug}-v.WEBP` : "";
+    if (supportsGlazing) glazingFinishes[finish.label] = vitreeUrl;
+
+    return {
+      label: `Motif 0${index + 1} - ${finish.label}`,
+      motif: `MOTIF0${index + 1}`,
+      url,
+      ...(supportsGlazing ? { vitreeUrl } : {})
+    };
+  });
+
+  model.imageUrl = model.images[0].url;
+  model.finitions = finishes;
+  model.keywords = Array.from(new Set([
+    ...(model.keywords || []),
+    ...KBDOOR_CATALOGUE_FINISHES.map((finish, index) => `motif0${index + 1}`)
+  ]));
+
+  if (supportsGlazing) {
+    model.vitreeImageUrl = model.images[0].vitreeUrl;
+    model.finitionsVitrees = glazingFinishes;
+  } else {
+    delete model.vitreeImageUrl;
+    delete model.finitionsVitrees;
+  }
+});
